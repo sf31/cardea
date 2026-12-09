@@ -11,7 +11,7 @@ const selectableBarcodeFormats = [
   BarcodeFormat.ean8,
   BarcodeFormat.upcA,
   BarcodeFormat.upcE,
-  BarcodeFormat.itf,
+  BarcodeFormat.itf14,
   BarcodeFormat.qrCode,
   BarcodeFormat.dataMatrix,
   BarcodeFormat.pdf417,
@@ -35,6 +35,12 @@ Barcode? barcodeFor(BarcodeFormat format) {
       return Barcode.ean13();
     case BarcodeFormat.ean8:
       return Barcode.ean8();
+    case BarcodeFormat.itf14:
+    case BarcodeFormat.itf2of5:
+    case BarcodeFormat.itf2of5WithChecksum:
+    // Deprecated alias of itf14 that the scanner never returns, kept so the
+    // switch stays exhaustive.
+    // ignore: deprecated_member_use
     case BarcodeFormat.itf:
       return Barcode.itf();
     case BarcodeFormat.qrCode:
@@ -49,6 +55,11 @@ Barcode? barcodeFor(BarcodeFormat format) {
       return Barcode.aztec();
     case BarcodeFormat.unknown:
     case BarcodeFormat.all:
+    case BarcodeFormat.maxiCode:
+    case BarcodeFormat.microQrCode:
+    case BarcodeFormat.dataBar:
+    case BarcodeFormat.dataBarExpanded:
+    case BarcodeFormat.dataBarLimited:
       return null;
   }
 }
@@ -70,6 +81,12 @@ String? barcodeFormatName(BarcodeFormat format) {
       return 'EAN-13';
     case BarcodeFormat.ean8:
       return 'EAN-8';
+    case BarcodeFormat.itf14:
+    case BarcodeFormat.itf2of5:
+    case BarcodeFormat.itf2of5WithChecksum:
+    // Deprecated alias of itf14 that the scanner never returns, kept so the
+    // switch stays exhaustive.
+    // ignore: deprecated_member_use
     case BarcodeFormat.itf:
       return 'ITF';
     case BarcodeFormat.qrCode:
@@ -84,6 +101,11 @@ String? barcodeFormatName(BarcodeFormat format) {
       return 'Aztec';
     case BarcodeFormat.unknown:
     case BarcodeFormat.all:
+    case BarcodeFormat.maxiCode:
+    case BarcodeFormat.microQrCode:
+    case BarcodeFormat.dataBar:
+    case BarcodeFormat.dataBarExpanded:
+    case BarcodeFormat.dataBarLimited:
       return null;
   }
 }
