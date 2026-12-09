@@ -1,5 +1,6 @@
 import 'package:cardea/ui/home/home_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'data/repositories/loyalty_card.repository.dart';
@@ -13,6 +14,8 @@ import 'utils/theme_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The app is designed for portrait only, whatever the system rotation setting.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await DatabaseService().init();
   final db = DatabaseService().database;
   final sharedPrefsService = SharedPreferencesService();
