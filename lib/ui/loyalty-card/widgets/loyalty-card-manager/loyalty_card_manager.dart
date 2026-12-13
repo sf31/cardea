@@ -16,10 +16,14 @@ class LoyaltyCardManager extends StatefulWidget {
   final LoyaltyCard card;
   final bool isNewCard;
 
+  /// Return the edited card to the review screen without saving or deleting.
+  final bool draftOnly;
+
   const LoyaltyCardManager({
     super.key,
     required this.card,
     this.isNewCard = false,
+    this.draftOnly = false,
   });
 
   @override
@@ -81,19 +85,21 @@ class _LoyaltyCardManagerState extends State<LoyaltyCardManager> {
     if (_formKey.currentState!.validate()) {
       final name = _nameController.text;
       final barcode = _barcodeController.text;
-      final vm = Provider.of<LoyaltyCardViewModel>(context, listen: false);
-      setState(() => _isSaving = true);
-
-      final success = await vm.upsert(
-        LoyaltyCard(
-          id: widget.card.id,
-          name: name,
-          barcode: barcode,
-          barcodeFormat: _barcodeFormat,
-          color: currentColor,
-          usageCount: widget.card.usageCount,
-        ),
+      final edited = LoyaltyCard(
+        id: widget.card.id,
+        name: name,
+        barcode: barcode,
+        barcodeFormat: _barcodeFormat,
+        color: currentColor,
+        usageCount: widget.card.usageCount,
       );
+      if (widget.draftOnly) {
+        Navigator.of(context).pop(edited);
+        return;
+      }
+      final vm = context.read<LoyaltyCardViewModel>();
+      setState(() => _isSaving = true);
+      final success = await vm.upsert(edited);
       if (!mounted) return;
       if (!success) {
         setState(() => _isSaving = false);
@@ -231,7 +237,7 @@ class _LoyaltyCardManagerState extends State<LoyaltyCardManager> {
                 Row(
                   spacing: 12,
                   children: [
-                    if (!widget.isNewCard)
+                    if (!widget.isNewCard && !widget.draftOnly)
                       TextButton.icon(
                         style: TextButton.styleFrom(
                           foregroundColor: Theme.of(context).colorScheme.error,

@@ -19,8 +19,9 @@ shopping list across a household through a trusted
 - Synced data is not end-to-end encrypted: whoever runs the server can read
   the synced cards and shopping list.
 
-**Before importing a backup**, disconnect from sync. The current development
-build can propagate deletions from an import to the whole household.
+When importing a JSON backup, review the counts and select what to replace
+on this device. Empty collections start unchecked. If linked, open
+**Settings → Sync** to combine the import with the household when online.
 See the [sync workflows and known gaps](docs/features/household-sync.md).
 
 See [product requirements](docs/requirements.md) for the intended behavior

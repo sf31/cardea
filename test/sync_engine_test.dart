@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cardea/data/models/backup_data.model.dart';
 import 'package:cardea/data/models/shopping_item.model.dart';
 import 'package:cardea/data/repositories/shopping_item.repository.dart';
 import 'package:cardea/data/services/database.service.dart';
@@ -212,6 +213,185 @@ void main() {
 
   Future<List<String>> names() async =>
       (await items.getAll()).map((item) => item.name).toList()..sort();
+
+  group('backup import', () {
+    test(
+      'import waits for an in-flight upload and never sends a deletion',
+      () async {
+        final sync = startEngine();
+        await join();
+        await until(() => sync.status == SyncStatus.upToDate);
+        final uploading = Completer<void>();
+        final release = Completer<void>();
+        api.onPostEdits = (edits) async {
+          uploading.complete();
+          await release.future;
+          return server.apply(edits);
+        };
+        await items.create(ShoppingItem(id: breadId, name: 'Bread'));
+        await uploading.future;
+        var previewed = false;
+        final restore = sync.importBackup((_, _) async {
+          previewed = true;
+          return const BackupData(shoppingItems: []);
+        });
+        await Future<void>.delayed(Duration.zero);
+        expect(previewed, isFalse);
+        release.complete();
+        expect(await restore, isTrue);
+        await until(
+          () async => await store.installedRevision() == server.revision,
+        );
+        expect(await names(), isEmpty);
+        expect(server.items.keys, [breadId]);
+        expect(server.received.single.fields, isNotNull);
+        expect(await store.pendingEdits(), isEmpty);
+      },
+    );
+
+    test('an import before first sync still needs a decision', () async {
+      await join();
+      api.fail = const SyncApiException(SyncApiException.unreachable);
+      final sync = startEngine();
+      await until(() => waits.isNotEmpty);
+      await sync.importBackup(
+        (_, _) async => BackupData(
+          shoppingItems: [ShoppingItem(id: breadId, name: 'Bread')],
+        ),
+      );
+      api.fail = null;
+      await until(() => sync.status == SyncStatus.needsChoice);
+      expect(server.received, isEmpty);
+      expect(await store.installedRevision(), isNull);
+      expect(await names(), ['Bread']);
+    });
+
+    test('cancel preserves refused work and current data', () async {
+      await join();
+      await store.installSnapshot(server.snapshot());
+      await items.create(ShoppingItem(id: breadId, name: 'Bread'));
+      final edit = (await store.pendingEdits()).single;
+      await store.refuse([edit.editId], 'storage_limit_reached');
+      final sync = startEngine();
+      await until(() => sync.status == SyncStatus.upToDate);
+      final imported = await sync.importBackup((linked, unsent) async {
+        expect(linked, isTrue);
+        expect(unsent, {SyncEntity.item});
+        return null;
+      });
+      expect(imported, isFalse);
+      expect(await names(), ['Bread']);
+      expect(await store.pendingImports(), isEmpty);
+      expect((await store.refusedWork()).single.$2, breadId);
+    });
+
+    test(
+      'live changes and local edits stay separate until explicit merge',
+      () async {
+        server.items[milkId] = milk();
+        final sync = startEngine();
+        await join();
+        await until(() => sync.status == SyncStatus.upToDate);
+        await sync.importBackup(
+          (_, _) async => BackupData(
+            shoppingItems: [ShoppingItem(id: milkId, name: 'Bread')],
+          ),
+        );
+        expect(sync.status, SyncStatus.needsChoice);
+        server.otherDevice(milkId, milk('Changed'));
+        await until(
+          () async => await store.installedRevision() == server.revision,
+        );
+        expect(await names(), ['Bread']);
+        await items.create(ShoppingItem(id: breadId, name: 'Cheese'));
+        expect(await store.pendingEdits(), isEmpty);
+        expect(server.received, isEmpty);
+        final household = await sync.householdData();
+        final local = await store.localEntities(SyncEntity.item);
+        await sync.completeFirstSync(household, {
+          SyncEntity.item: planItems(
+            local,
+            household.items,
+            FirstSyncChoice.merge,
+          ),
+        });
+        expect(await names(), ['Bread', 'Changed', 'Cheese']);
+        expect(server.received, hasLength(2));
+        expect(
+          server.received.every(
+            (e) => e.fields != null && e.entityId != milkId,
+          ),
+          isTrue,
+        );
+        expect(server.deleted, isEmpty);
+        expect(await store.pendingImports(), isEmpty);
+      },
+    );
+
+    test(
+      'offline restore survives reconnect even to an empty household',
+      () async {
+        await join();
+        await store.installSnapshot(server.snapshot());
+        await items.create(ShoppingItem(id: milkId, name: 'Milk'));
+        api.fail = const SyncApiException(SyncApiException.unreachable);
+        final sync = startEngine();
+        await until(() => waits.isNotEmpty);
+        await sync.importBackup((linked, unsent) async {
+          expect(linked, isTrue);
+          expect(unsent, {SyncEntity.item});
+          return BackupData(
+            shoppingItems: [ShoppingItem(id: breadId, name: 'Bread')],
+          );
+        });
+        expect(await store.pendingEdits(), isEmpty);
+        api.fail = null;
+        await until(() => sync.status == SyncStatus.needsChoice);
+        expect(await names(), ['Bread']);
+        expect(server.received, isEmpty);
+        final stale = await sync.householdData();
+        server.otherDevice(milkId, milk());
+        await expectLater(
+          sync.completeFirstSync(stale, {
+            SyncEntity.item: const FirstSyncPlan(),
+          }),
+          throwsA(isA<SyncApiException>()),
+        );
+        expect(await names(), ['Bread']);
+        expect(await store.pendingImports(), {SyncEntity.item});
+        expect(server.received, isEmpty);
+      },
+    );
+
+    test(
+      'an interrupted merge resumes without duplicating its upload',
+      () async {
+        final sync = startEngine();
+        await join();
+        await until(() => sync.status == SyncStatus.upToDate);
+        await sync.importBackup(
+          (_, _) async => BackupData(
+            shoppingItems: [ShoppingItem(id: breadId, name: 'Bread')],
+          ),
+        );
+        String? attemptedId;
+        api.onPostEdits = (edits) async {
+          if (attemptedId == null) {
+            attemptedId = edits.single.editId;
+            throw const SyncApiException(SyncApiException.unreachable);
+          }
+          return server.apply(edits);
+        };
+        await sync.completeFirstSync(server.snapshot(), {
+          SyncEntity.item: FirstSyncPlan.uploadAll([breadId]),
+        });
+        await until(() => sync.status == SyncStatus.upToDate);
+        expect(server.received.single.editId, attemptedId);
+        expect(server.items, hasLength(1));
+        expect(await names(), ['Bread']);
+      },
+    );
+  });
 
   test('an empty device takes the household data', () async {
     server.items[milkId] = milk();

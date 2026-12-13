@@ -47,6 +47,9 @@ class BackupData {
 
   factory BackupData.fromMap(Map<String, dynamic> data) {
     final includedSections = _readIncludedSections(data);
+    if (includedSections.isEmpty) {
+      throw const FormatException('No collections to restore.');
+    }
 
     return BackupData(
       loyaltyCards:
@@ -68,7 +71,8 @@ class BackupData {
       };
     }
 
-    if (data['formatVersion'] != formatVersion) {
+    if (data['formatVersion'] is! int ||
+        data['formatVersion'] != formatVersion) {
       throw const FormatException('Unsupported backup format version.');
     }
 
@@ -83,7 +87,9 @@ class BackupData {
           (section != loyaltyCardsSection && section != shoppingItemsSection)) {
         throw const FormatException('Backup contains an unknown section.');
       }
-      sections.add(section);
+      if (!sections.add(section)) {
+        throw const FormatException('Duplicate backup section.');
+      }
     }
 
     for (final section in [loyaltyCardsSection, shoppingItemsSection]) {
@@ -95,18 +101,44 @@ class BackupData {
     return sections;
   }
 
+  static void _validateEntry(Map row, Set<String> ids) {
+    final id = row['id'];
+    final name = row['name'];
+    if (id is! String ||
+        id.trim().isEmpty ||
+        !ids.add(id.toLowerCase()) ||
+        name is! String ||
+        name.trim().isEmpty) {
+      throw const FormatException('Invalid or duplicate backup entry.');
+    }
+  }
+
   static List<LoyaltyCard> _readLoyaltyCards(Map<String, dynamic> data) {
     final rawCards = data[loyaltyCardsSection];
     if (rawCards is! List) {
       throw const FormatException('Loyalty card data is invalid.');
     }
 
+    final ids = <String>{};
     return rawCards.map((rawCard) {
       if (rawCard is! Map) {
         throw const FormatException('Loyalty card data is invalid.');
       }
+      _validateEntry(rawCard, ids);
+      final color = rawCard['color'];
+      final format = rawCard['barcode_format'];
+      if (color is! int ||
+          color < 0 ||
+          color > 0xffffffff ||
+          (format != null && format is! int)) {
+        throw const FormatException('Invalid card color or barcode format.');
+      }
       try {
-        return LoyaltyCard.fromMap(Map<String, dynamic>.from(rawCard));
+        final card = LoyaltyCard.fromMap(Map<String, dynamic>.from(rawCard));
+        if (card.barcode.isEmpty || card.usageCount < 0) {
+          throw const FormatException();
+        }
+        return card;
       } catch (_) {
         throw const FormatException('Loyalty card data is invalid.');
       }
@@ -119,10 +151,12 @@ class BackupData {
       throw const FormatException('Shopping item data is invalid.');
     }
 
+    final ids = <String>{};
     return rawItems.map((rawItem) {
       if (rawItem is! Map) {
         throw const FormatException('Shopping item data is invalid.');
       }
+      _validateEntry(rawItem, ids);
       try {
         return ShoppingItem.fromMap(Map<String, dynamic>.from(rawItem));
       } catch (_) {

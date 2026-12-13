@@ -23,6 +23,9 @@ class FirstSyncPlan {
   /// Local entries uploaded as new entries under fresh IDs.
   final Set<String> import;
 
+  /// Staged card edits, used only if the local card is imported.
+  final Map<String, EntityFields> drafts;
+
   /// Changes to household entries, by household ID.
   final Map<String, EntityFields> edits;
 
@@ -30,6 +33,7 @@ class FirstSyncPlan {
     this.keep = const {},
     this.import = const {},
     this.edits = const {},
+    this.drafts = const {},
   });
 
   /// Uploads every local entry, for a household without any.
@@ -162,13 +166,15 @@ CardAnalysis analyzeCards(
 FirstSyncPlan planCards(
   CardAnalysis analysis,
   FirstSyncChoice choice,
-  Map<String, ConflictDecision> decisions,
-) {
+  Map<String, ConflictDecision> decisions, {
+  Map<String, EntityFields> drafts = const {},
+}) {
   if (choice == FirstSyncChoice.household) {
     return FirstSyncPlan(keep: analysis.exact);
   }
   return FirstSyncPlan(
     keep: analysis.exact,
+    drafts: drafts,
     import: {
       ...analysis.unrelated,
       for (final conflict in analysis.conflicts)

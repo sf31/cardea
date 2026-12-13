@@ -58,15 +58,18 @@ require explicit confirmation before removal.
 
 ## Backup import
 
-**Required change.** A JSON restore is a fresh local start for the included
-collections. Follow the [manual restore checks](../requirements.md#manual-backup-and-restore).
+The preview shows the count for each collection present in the file.
+Older exports could encode omitted collections as empty lists. Keep empty
+collections unchecked unless the user explicitly selects them.
+A JSON restore is a fresh local start for the selected collections.
+Follow the [manual restore checks](../requirements.md#manual-backup-and-restore).
 While linked, pause normal sync for the affected data. Account for pending,
 in-flight and refused edits before replacing anything. Explain unsent work
 at risk and let the user cancel or export it first.
 
 Never turn entries absent from the file into household deletions. Preserve
 omitted collections and their queued work. After local replacement, reconcile
-the included collections through [first sync](#first-sync) with the existing
+the selected collections through [first sync](#first-sync) with the existing
 household. An offline import must remain pending across restarts until that
 comparison is possible. Cancelling reconciliation keeps the confirmed local
 import separate and pauses its upload.
@@ -109,12 +112,9 @@ new household.
 ## Implementation gaps
 
 - The current build requires a server address. The official service is planned.
-- Empty household collections currently trigger automatic upload. Conflict
-  edits can modify local cards before confirmation. The comparison omits
-  barcode formats, so two different cards can look identical. Preview
-  revalidation and duplicate counts need work.
-- **Import while linked can delete household entries.** The current restore
-  queues ordinary edits. Disconnect before importing with this build.
+- Outside backup import, empty household collections still trigger automatic
+  upload. Import review rechecks the household revision. General first-sync
+  preview revalidation and duplicate counts need work.
 - The current status can say **Up to date** with refused work. Discarding
   a refused creation can remove the only copy without confirmation. Shared
   deletion warnings, completed-item selection and sign-out warnings need work.

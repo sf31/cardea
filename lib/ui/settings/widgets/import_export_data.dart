@@ -4,14 +4,13 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:cardea/ui/shared/feedback.dart';
 
 import '../../../data/models/backup_data.model.dart';
-import '../../../data/services/database.service.dart';
+import '../../../data/sync/sync_models.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../loyalty-card/loyalty_card.viewmodel.dart';
 import '../../shopping-list/shopping_item.viewmodel.dart';
-import '../../sync/sync_account.viewmodel.dart';
+import '../../sync/sync_engine.dart';
 
 class ImportExportData extends StatefulWidget {
   const ImportExportData({super.key});
@@ -28,7 +27,7 @@ class _ImportExportDataState extends State<ImportExportData> {
   bool exportFailed = false;
 
   bool isImporting = false;
-  bool importSuccess = false;
+  String? importSuccess;
   bool importFailed = false;
 
   bool get _isBusy => isExporting || isImporting;
@@ -87,7 +86,7 @@ class _ImportExportDataState extends State<ImportExportData> {
   }
 
   Future<void> importFromJson() async {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final cardVm = Provider.of<LoyaltyCardViewModel>(context, listen: false);
     final shoppingVm = Provider.of<ShoppingItemViewModel>(
       context,
@@ -99,7 +98,7 @@ class _ImportExportDataState extends State<ImportExportData> {
       setState(() {
         isImporting = true;
         importFailed = false;
-        importSuccess = false;
+        importSuccess = null;
       });
 
       final result = await FilePicker.platform.pickFiles(
@@ -113,61 +112,35 @@ class _ImportExportDataState extends State<ImportExportData> {
         return;
       }
 
-      final confirmed = await confirmAction(
-        context,
-        title: l10n?.settingsImportConfirmTitle ?? '',
-        body:
-            context.read<SyncAccountViewModel>().session == null
-                ? l10n?.settingsImportConfirmBody ?? ''
-                : l10n?.settingsImportConfirmSyncedBody ?? '',
-        confirmLabel: l10n?.settingsImportConfirmAction ?? '',
+      final backup = BackupData.fromJson(
+        await File(result.files.single.path!).readAsString(),
       );
       if (!mounted) return;
-      if (!confirmed) {
-        setState(() => isImporting = false);
-        return;
-      }
-
-      final file = File(result.files.single.path!);
-      final json = await file.readAsString();
-      final backup = BackupData.fromJson(json);
-      if (!mounted) return;
-
-      await DatabaseService().database.transaction((transaction) async {
-        if (backup.loyaltyCards != null) {
-          await cardVm.repository.setAll(
-            backup.loyaltyCards!,
-            executor: transaction,
-          );
-        }
-        if (backup.shoppingItems != null) {
-          await shoppingVm.repository.setAll(
-            backup.shoppingItems!,
-            executor: transaction,
-          );
-        }
+      final engine = context.read<SyncEngine>();
+      final imported = await engine.importBackup((linked, unsent) async {
+        if (!mounted) return null;
+        return showDialog<BackupData>(
+          context: context,
+          builder:
+              (_) =>
+                  BackupPreview(backup: backup, linked: linked, unsent: unsent),
+        );
       });
-      if (backup.loyaltyCards != null) {
-        if (!await cardVm.loadCards()) {
-          throw StateError('Unable to reload loyalty cards after import.');
-        }
-      }
-      if (backup.shoppingItems != null) {
-        if (!await shoppingVm.loadItems()) {
-          throw StateError('Unable to reload shopping items after import.');
-        }
-      }
       if (!mounted) return;
-
       setState(() {
         isImporting = false;
-        importSuccess = true;
+        if (imported) {
+          importSuccess =
+              engine.account.session == null
+                  ? l10n.settingsImportSuccess
+                  : l10n.settingsImportPending;
+        }
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
         isImporting = false;
-        importSuccess = false;
+        importSuccess = null;
         importFailed = true;
       });
     }
@@ -238,7 +211,11 @@ class _ImportExportDataState extends State<ImportExportData> {
                         spacing: 20,
                         children: [
                           FilledButton(
-                            onPressed: canOperate ? saveJsonToFile : null,
+                            onPressed:
+                                canOperate &&
+                                        (exportCardList || exportShoppingList)
+                                    ? saveJsonToFile
+                                    : null,
                             child:
                                 isExporting
                                     ? Text(l10n?.settingsExportInProgress ?? '')
@@ -259,8 +236,7 @@ class _ImportExportDataState extends State<ImportExportData> {
                       ),
                     ],
                   ),
-                  Column(
-                    spacing: 20,
+                  ListView(
                     children: [
                       FilledButton(
                         onPressed: canOperate ? importFromJson : null,
@@ -274,9 +250,9 @@ class _ImportExportDataState extends State<ImportExportData> {
                           l10n?.settingsImportError ?? '',
                           style: TextStyle(color: colorScheme.error),
                         ),
-                      if (importSuccess)
+                      if (importSuccess != null)
                         Text(
-                          l10n?.settingsImportSuccess ?? '',
+                          importSuccess!,
                           style: TextStyle(color: colorScheme.primary),
                         ),
                     ],
@@ -287,6 +263,102 @@ class _ImportExportDataState extends State<ImportExportData> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Legacy exports used an empty list for an omitted collection. Clearing
+/// a collection therefore always requires an explicit selection.
+class BackupPreview extends StatefulWidget {
+  const BackupPreview({
+    super.key,
+    required this.backup,
+    required this.linked,
+    required this.unsent,
+  });
+
+  final BackupData backup;
+  final bool linked;
+  final Set<SyncEntity> unsent;
+
+  @override
+  State<BackupPreview> createState() => _BackupPreviewState();
+}
+
+class _BackupPreviewState extends State<BackupPreview> {
+  late final selected = {
+    if (widget.backup.loyaltyCards?.isNotEmpty == true) SyncEntity.card,
+    if (widget.backup.shoppingItems?.isNotEmpty == true) SyncEntity.item,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final backup = widget.backup;
+    final colors = Theme.of(context).colorScheme;
+    Widget option(SyncEntity entity, String label, int count) =>
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text('$label: $count'),
+          value: selected.contains(entity),
+          onChanged:
+              (value) => setState(() {
+                if (value == true) {
+                  selected.add(entity);
+                } else {
+                  selected.remove(entity);
+                }
+              }),
+        );
+
+    return AlertDialog(
+      scrollable: true,
+      title: Text(l10n.settingsImportConfirmTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.settingsImportConfirmBody),
+          if (backup.loyaltyCards case final cards?)
+            option(SyncEntity.card, l10n.loyaltyCardsLabel, cards.length),
+          if (backup.shoppingItems case final items?)
+            option(SyncEntity.item, l10n.shoppingListLabel, items.length),
+          if (selected.any(widget.unsent.contains))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                l10n.settingsImportUnsent,
+                style: TextStyle(color: colors.error),
+              ),
+            ),
+          if (widget.linked) Text(l10n.settingsImportConfirmSyncedBody),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancelBtnLabel),
+        ),
+        FilledButton(
+          onPressed:
+              selected.isEmpty
+                  ? null
+                  : () => Navigator.pop(
+                    context,
+                    BackupData(
+                      loyaltyCards:
+                          selected.contains(SyncEntity.card)
+                              ? backup.loyaltyCards
+                              : null,
+                      shoppingItems:
+                          selected.contains(SyncEntity.item)
+                              ? backup.shoppingItems
+                              : null,
+                    ),
+                  ),
+          child: Text(l10n.settingsImportConfirmAction),
+        ),
+      ],
     );
   }
 }

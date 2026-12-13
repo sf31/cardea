@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
+import '../models/backup_data.model.dart';
 import '../models/loyalty_card.model.dart';
 import '../models/shopping_item.model.dart';
 import 'barcode_format_codec.dart';
@@ -19,7 +20,7 @@ typedef _Key = (SyncEntity, String);
 /// Local sync bookkeeping, following the client consistency rules of the
 /// contract (section 10).
 ///
-/// The displayed tables (`loyalty_cards`, `shopping_items`) always equal the
+/// Except for collections awaiting import review, synced tables equal the
 /// installed server data (`sync_base`) with the local edits (`sync_edits`)
 /// applied on top, in order. Every change to either side recomputes the
 /// affected rows in the same transaction. Card usage counts and other local
@@ -43,6 +44,61 @@ class SyncStore {
     return rows.isEmpty ? null : rows.first['revision'] as int;
   }
 
+  /// Imported collections stay local until the user completes reconciliation.
+  Future<Set<SyncEntity>> pendingImports([DatabaseExecutor? executor]) async {
+    final rows = await (executor ?? db).query('sync_import');
+    return {for (final row in rows) SyncEntity.fromName(row['entity'])};
+  }
+
+  Future<Set<SyncEntity>> unsentCollections() async {
+    if (await installedRevision() == null) return localCollectionsWithData();
+    final rows = await db.query(
+      'sync_edits',
+      distinct: true,
+      columns: ['entity'],
+    );
+    return {
+      ...await pendingImports(),
+      for (final row in rows) SyncEntity.fromName(row['entity']),
+    };
+  }
+
+  /// Replace only included local collections. Never translate a restore
+  /// into deletes or updates against the installed household.
+  Future<void> restoreBackup(BackupData backup, {required bool linked}) {
+    return db.transaction((txn) async {
+      Future<void> replace(
+        SyncEntity entity,
+        Iterable<Map<String, Object?>> rows,
+      ) async {
+        final table = _tableOf(entity);
+        await txn.delete(
+          'sync_edits',
+          where: 'entity = ?',
+          whereArgs: [entity.name],
+        );
+        if (linked) {
+          await txn.insert('sync_import', {
+            'entity': entity.name,
+          }, conflictAlgorithm: ConflictAlgorithm.ignore);
+        }
+        await txn.delete(table);
+        for (final row in rows) {
+          await txn.insert(table, row);
+        }
+      }
+
+      final cards = backup.loyaltyCards;
+      final items = backup.shoppingItems;
+      if (cards != null) {
+        await replace(SyncEntity.card, cards.map((c) => c.toMap()));
+      }
+      if (items != null) {
+        await replace(SyncEntity.item, items.map((i) => i.toMap()));
+      }
+    });
+  }
+
   /// Queues a local change made in [txn], when sync is active. [before] and
   /// [after] are the synced fields, `null` when the entity does not exist.
   /// Only changed fields are sent; a creation sends them all.
@@ -55,6 +111,7 @@ class SyncStore {
   ) async {
     if (before == null && after == null) return;
     if (await installedRevision(txn) == null) return;
+    if ((await pendingImports(txn)).contains(entity)) return;
 
     final EntityFields? fields;
     if (after == null) {
@@ -229,55 +286,43 @@ class SyncStore {
   /// [snapshot], all in one transaction. Imported entries get fresh IDs
   /// that are saved before anything is sent, so an interrupted upload
   /// resumes with the same IDs. Local entries a plan neither keeps nor
-  /// imports are removed; collections without a plan keep nothing local.
+  /// imports are removed. After a restore only imported collections are
+  /// reconciled, leaving unrelated edits in the queue.
   Future<void> completeFirstSync(
     SyncSnapshot snapshot,
     Map<SyncEntity, FirstSyncPlan> plans,
   ) {
     return db.transaction((txn) async {
-      await txn.delete('sync_edits');
-      for (final entity in SyncEntity.values) {
+      final imports = await pendingImports(txn);
+      if (!plans.keys.toSet().containsAll(imports)) {
+        throw StateError('Missing import decision.');
+      }
+      final scope =
+          await installedRevision(txn) == null ? SyncEntity.values : imports;
+      for (final entity in scope) {
         final plan = plans[entity] ?? const FirstSyncPlan();
         final table = _tableOf(entity);
-        final kept = <(String, String)>[];
-
-        for (final row in await txn.query(table)) {
+        // Rebuild in one transaction. Imported and household IDs can
+        // overlap or even be swapped between two matching entries.
+        final rows = await txn.query(table);
+        await txn.delete(table);
+        final taken = <String>{};
+        for (final row in rows) {
           final id = row['id'] as String;
           final target = plan.keep[id];
           if (target != null) {
-            kept.add((id, target));
+            if (taken.add(target.toLowerCase())) {
+              await txn.insert(table, {...row, 'id': target});
+            }
           } else if (plan.import.contains(id)) {
             final freshId = const Uuid().v4();
-            await txn.update(
-              table,
-              {'id': freshId},
-              where: 'id = ?',
-              whereArgs: [id],
-            );
+            await txn.insert(table, {...row, 'id': freshId});
             await _insertEdit(
               txn,
               entity,
               freshId,
-              _fieldsOfRow(entity, row),
+              plan.drafts[id] ?? _fieldsOfRow(entity, row),
               status: _pending,
-            );
-          } else {
-            await txn.delete(table, where: 'id = ?', whereArgs: [id]);
-          }
-        }
-
-        // Matched rows take the household ID; extra copies of one
-        // household entry are dropped.
-        final taken = <String>{};
-        for (final (id, target) in kept) {
-          if (!taken.add(target.toLowerCase())) {
-            await txn.delete(table, where: 'id = ?', whereArgs: [id]);
-          } else if (id != target) {
-            await txn.update(
-              table,
-              {'id': target},
-              where: 'id = ?',
-              whereArgs: [id],
             );
           }
         }
@@ -286,11 +331,13 @@ class SyncStore {
           await _insertEdit(txn, entity, id, fields, status: _pending);
         }
       }
+      await txn.delete('sync_import');
       await _install(txn, snapshot);
     });
   }
 
   Future<void> _install(Transaction txn, SyncSnapshot snapshot) async {
+    final imports = await pendingImports(txn);
     final previous = await installedRevision(txn);
     await txn.delete('sync_base');
     for (final entity in SyncEntity.values) {
@@ -332,10 +379,12 @@ class SyncStore {
       ...await _editedKeys(txn),
     };
     for (final key in keys) {
+      if (imports.contains(key.$1)) continue;
       await _recompute(txn, key);
     }
     // Anything else displayed is neither on the server nor local work.
     for (final entity in SyncEntity.values) {
+      if (imports.contains(entity)) continue;
       final ids = {
         for (final key in keys)
           if (key.$1 == entity) key.$2,
@@ -377,7 +426,9 @@ class SyncStore {
       }
       await _setRevision(txn, event.revision);
       keys.addAll(await _retireAcked(txn, event.revision));
+      final imports = await pendingImports(txn);
       for (final key in keys) {
+        if (imports.contains(key.$1)) continue;
         await _recompute(txn, key);
       }
       return true;
@@ -415,6 +466,7 @@ class SyncStore {
   Future<void> clear() {
     return db.transaction((txn) async {
       await txn.delete('sync_state');
+      await txn.delete('sync_import');
       await txn.delete('sync_base');
       await txn.delete('sync_edits');
     });

@@ -1,3 +1,4 @@
+import 'package:sqflite/sqflite.dart';
 import 'package:cardea/data/sync/server_info.dart';
 import 'package:cardea/data/sync/sync_api.dart';
 import 'package:cardea/data/sync/first_sync.dart';
@@ -218,6 +219,7 @@ class FakeSyncEngine extends ChangeNotifier implements SyncEngine {
   Set<SyncEntity> needsChoice = const {};
 
   /// For the first-sync screen.
+  Set<SyncEntity> imports = const {};
   SyncSnapshot? household;
   Map<SyncEntity, Map<String, EntityFields>> local = const {};
   Map<SyncEntity, FirstSyncPlan>? completedPlans;
@@ -244,6 +246,14 @@ class _FakeStore implements SyncStore {
   _FakeStore(this.engine);
 
   final FakeSyncEngine engine;
+
+  @override
+  Future<Set<SyncEntity>> pendingImports([DatabaseExecutor? executor]) async =>
+      engine.imports;
+
+  @override
+  Future<int?> installedRevision([DatabaseExecutor? executor]) async =>
+      engine.imports.isEmpty ? null : engine.household?.revision;
 
   @override
   Future<Map<String, EntityFields>> localEntities(SyncEntity entity) async =>

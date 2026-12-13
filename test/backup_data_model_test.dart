@@ -44,6 +44,58 @@ void main() {
     expect(backup.shoppingItems, isEmpty);
   });
 
+  test('rejects empty metadata, duplicate IDs and invalid entries', () {
+    for (final data in [
+      <String, dynamic>{},
+      {'formatVersion': 1, 'includedSections': []},
+      {
+        'formatVersion': 1,
+        'includedSections': ['shoppingItems', 'shoppingItems'],
+        'shoppingItems': [],
+      },
+      {
+        'loyaltyCards': [card.toMap(), card.toMap()],
+      },
+      {
+        'loyaltyCards': [
+          {...card.toMap(), 'barcode': ''},
+        ],
+      },
+      {
+        'loyaltyCards': [
+          {...card.toMap(), 'barcode_format': 'code128'},
+        ],
+      },
+      {
+        'shoppingItems': [
+          {'id': 'a', 'name': ' '},
+        ],
+      },
+      {
+        'shoppingItems': [
+          {'id': 'x', 'name': 'Milk'},
+          {'id': 'X', 'name': 'Bread'},
+        ],
+      },
+      {
+        'shoppingItems': [
+          {'id': '', 'name': 'Milk'},
+        ],
+      },
+      {
+        'loyaltyCards': [card.toMap()],
+        'shoppingItems': [
+          {'id': 'a', 'name': 'Milk', 'completed_at': 'invalid'},
+        ],
+      },
+    ]) {
+      expect(
+        () => BackupData.fromJson(jsonEncode(data)),
+        throwsFormatException,
+      );
+    }
+  });
+
   test('unsupported versions are rejected', () {
     expect(
       () => BackupData.fromJson(

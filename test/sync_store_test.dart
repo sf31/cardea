@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cardea/data/models/backup_data.model.dart';
 import 'package:cardea/data/models/loyalty_card.model.dart';
 import 'package:cardea/data/models/shopping_item.model.dart';
 import 'package:cardea/data/repositories/loyalty_card.repository.dart';
@@ -8,6 +9,7 @@ import 'package:cardea/data/repositories/shopping_item.repository.dart';
 import 'package:cardea/data/services/database.service.dart';
 import 'package:cardea/data/services/shared_prefs.service.dart';
 import 'package:cardea/data/sync/barcode_format_codec.dart';
+import 'package:cardea/data/sync/first_sync.dart';
 import 'package:cardea/data/sync/sync_models.dart';
 import 'package:cardea/data/sync/sync_store.dart';
 import 'package:flutter/material.dart';
@@ -91,7 +93,34 @@ void main() {
       (await items.getAll()).singleWhere((item) => item.id == id);
 
   group('database upgrade', () {
-    test('v2 data survives the upgrade to v3', () async {
+    test(
+      'v3 upgrade preserves the installed revision and pending edits',
+      () async {
+        final dir = await Directory.systemTemp.createTemp('cardea_v3');
+        addTearDown(() => dir.delete(recursive: true));
+        final path = '${dir.path}/old.db';
+        final old = await DatabaseService.open(path);
+        final previous = SyncStore(old);
+        await previous.installSnapshot(snapshot(7));
+        await ShoppingItemRepository(
+          db: old,
+          sync: previous,
+        ).create(item(milkId, 'Milk'));
+        final edit = (await previous.pendingEdits()).single;
+        await old.execute('DROP TABLE sync_import');
+        await old.setVersion(3);
+        await old.close();
+
+        final upgraded = await DatabaseService.open(path);
+        addTearDown(upgraded.close);
+        final current = SyncStore(upgraded);
+        expect(await current.installedRevision(), 7);
+        expect((await current.pendingEdits()).single.editId, edit.editId);
+        expect(await current.pendingImports(), isEmpty);
+      },
+    );
+
+    test('v2 data survives the upgrade to v4', () async {
       final dir = await Directory.systemTemp.createTemp('cardea_db');
       addTearDown(() => dir.delete(recursive: true));
       final path = '${dir.path}/myapp.db';
@@ -114,12 +143,162 @@ void main() {
 
       final upgraded = await DatabaseService.open(path);
       addTearDown(upgraded.close);
-      expect(await upgraded.getVersion(), 3);
+      expect(await upgraded.getVersion(), 4);
+      expect(await upgraded.query('sync_import'), isEmpty);
       expect(await upgraded.query('loyalty_cards'), hasLength(1));
       expect(await upgraded.query('shopping_items'), hasLength(1));
       expect(await upgraded.query('sync_edits'), isEmpty);
       expect(await SyncStore(upgraded).installedRevision(), isNull);
     });
+  });
+
+  group('backup restore', () {
+    test(
+      'an unlinked partial restore clears only the included collection',
+      () async {
+        await cards.create(card(coopId, 'Coop'));
+        await items.create(item(milkId, 'Milk'));
+        await store.restoreBackup(
+          const BackupData(loyaltyCards: []),
+          linked: false,
+        );
+        expect(await cards.getAll(), isEmpty);
+        expect(await itemNames(), ['Milk']);
+        expect(await store.pendingImports(), isEmpty);
+        expect(await store.pendingEdits(), isEmpty);
+      },
+    );
+
+    test(
+      'a failed second collection rolls back data, queue and markers',
+      () async {
+        await store.installSnapshot(snapshot(1, cards: {coopId: coop()}));
+        await items.create(item(milkId, 'Milk'));
+        final edit = (await store.pendingEdits()).single;
+        await db.execute(
+          "CREATE TRIGGER fail_import BEFORE INSERT ON shopping_items BEGIN SELECT RAISE(ABORT, 'fail'); END",
+        );
+        await expectLater(
+          store.restoreBackup(
+            BackupData(
+              loyaltyCards: [],
+              shoppingItems: [item(breadId, 'Bread')],
+            ),
+            linked: true,
+          ),
+          throwsA(isA<DatabaseException>()),
+        );
+        expect((await cards.getAll()).single.name, 'Coop');
+        expect(await itemNames(), ['Milk']);
+        expect(await store.pendingImports(), isEmpty);
+        expect((await store.pendingEdits()).single.editId, edit.editId);
+      },
+    );
+
+    test(
+      'restoring cards preserves unrelated pending and refused work',
+      () async {
+        await store.installSnapshot(snapshot(1, cards: {coopId: coop()}));
+        await items.create(item(milkId, 'Milk'));
+        await items.create(item(breadId, 'Bread'));
+        final edits = await store.pendingEdits();
+        await store.refuse([edits.first.editId], 'storage_limit_reached');
+        const backup = BackupData(loyaltyCards: []);
+        expect(await store.unsentCollections(), {SyncEntity.item});
+        await cards.delete(coopId);
+        expect(await store.unsentCollections(), {
+          SyncEntity.item,
+          SyncEntity.card,
+        });
+        await store.restoreBackup(backup, linked: true);
+        expect(await store.pendingImports(), {SyncEntity.card});
+        await store.installSnapshot(snapshot(2, cards: {coopId: coop()}));
+        expect(await cards.getAll(), isEmpty);
+        await store.completeFirstSync(snapshot(2, cards: {coopId: coop()}), {
+          SyncEntity.card: const FirstSyncPlan(),
+        });
+        expect((await cards.getAll()).single.name, 'Coop');
+        expect(await itemNames(), ['Bread', 'Milk']);
+        expect((await store.pendingEdits()).single.editId, edits.last.editId);
+        expect((await store.refusedWork()).single.$2, milkId);
+        expect(await store.pendingImports(), isEmpty);
+      },
+    );
+
+    test(
+      'only confirmed card drafts are queued and keep local usage counts',
+      () async {
+        final household = snapshot(1, cards: {coopId: coop()});
+        await store.installSnapshot(household);
+        await store.restoreBackup(
+          BackupData(loyaltyCards: [card(coopId, 'Old', usageCount: 7)]),
+          linked: true,
+        );
+        expect(await store.pendingEdits(), isEmpty);
+        await store.completeFirstSync(household, {
+          SyncEntity.card: FirstSyncPlan(
+            import: {coopId},
+            drafts: {coopId: coop(name: 'New')},
+          ),
+        });
+        final change = (await store.pendingEdits()).single;
+        expect(change.entityId, isNot(coopId));
+        expect(change.fields!['name'], 'New');
+        final rows = await cards.getAll();
+        expect(rows.singleWhere((c) => c.id == coopId).name, 'Coop');
+        expect(rows.singleWhere((c) => c.name == 'New').usageCount, 7);
+      },
+    );
+
+    test('matched items with swapped IDs can be reconciled', () async {
+      final household = snapshot(
+        1,
+        items: {milkId: milk(), breadId: milk(name: 'Bread')},
+      );
+      await store.installSnapshot(household);
+      await store.restoreBackup(
+        BackupData(
+          shoppingItems: [item(milkId, 'Bread'), item(breadId, 'Milk')],
+        ),
+        linked: true,
+      );
+      final local = await store.localEntities(SyncEntity.item);
+      await store.completeFirstSync(household, {
+        SyncEntity.item: planItems(
+          local,
+          household.items,
+          FirstSyncChoice.merge,
+        ),
+      });
+      expect((await itemById(milkId)).name, 'Milk');
+      expect((await itemById(breadId)).name, 'Bread');
+      expect(await store.pendingEdits(), isEmpty);
+    });
+
+    test(
+      'review survives reopening, and unlink keeps the local import',
+      () async {
+        final dir = await Directory.systemTemp.createTemp('cardea_import');
+        addTearDown(() => dir.delete(recursive: true));
+        final path = '${dir.path}/test.db';
+        final first = await DatabaseService.open(path);
+        final initial = SyncStore(first);
+        await initial.installSnapshot(snapshot(1, items: {milkId: milk()}));
+        await initial.restoreBackup(
+          BackupData(shoppingItems: [item(breadId, 'Bread')]),
+          linked: true,
+        );
+        await first.close();
+        final reopened = await DatabaseService.open(path);
+        addTearDown(reopened.close);
+        final restored = SyncStore(reopened);
+        expect(await restored.pendingImports(), {SyncEntity.item});
+        await restored.installSnapshot(snapshot(2, items: {milkId: milk()}));
+        await restored.clear();
+        expect(await restored.pendingImports(), isEmpty);
+        expect((await restored.localEntities(SyncEntity.item)).keys, [breadId]);
+      },
+    );
   });
 
   group('barcode formats', () {

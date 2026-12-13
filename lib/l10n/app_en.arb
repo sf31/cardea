@@ -258,7 +258,7 @@
     "@settingsImportConfirmTitle": {
         "description": "Title for the import confirmation dialog"
     },
-    "settingsImportConfirmBody": "Importing this file will replace your current cards and shopping list.",
+    "settingsImportConfirmBody": "Replace the selected collections on this device. Selecting a collection with 0 entries clears it.",
     "@settingsImportConfirmBody": {
         "description": "Body text for the import confirmation dialog"
     },
@@ -750,7 +750,7 @@
     "@syncStatusOffline": {
         "description": "Sync status: offline"
     },
-    "syncStatusNeedsChoice": "This device and the household both have cards or items. Cardea needs to ask how to combine them.",
+    "syncStatusNeedsChoice": "Review how to combine local and household data.",
     "@syncStatusNeedsChoice": {
         "description": "Sync status: first sync needs a choice"
     },
@@ -794,10 +794,14 @@
     "@syncDeletedEntry": {
         "description": "Name shown for a refused deletion"
     },
-    "settingsImportConfirmSyncedBody": "This device syncs with your household. Importing this file replaces the cards and shopping list on every household device.",
+    "settingsImportConfirmSyncedBody": "Your household data stays unchanged. Review the import in Settings → Sync before sharing it.",
     "@settingsImportConfirmSyncedBody": {
         "description": "Import confirmation while sync is on"
     },
+    "settingsImportUnsent": "Unsynced changes in these collections will be lost. Cancel and export a copy first to keep them.",
+    "settingsImportPending": "Imported on this device. Open Settings → Sync when online to combine your data.",
+    "firstSyncReviewChanged": "Household data changed. Review the updated data before continuing.",
+    "firstSyncImportBody": "Choose how to combine your import with household data. Merging can bring back previously deleted entries. If you leave now, the import stays on this device for later review.",
     "firstSyncTitle": "Combine your data",
     "@firstSyncTitle": {
         "description": "Title of the first-sync choice screen"

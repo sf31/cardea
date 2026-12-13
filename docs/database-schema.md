@@ -7,7 +7,7 @@ contain user data. Preserve it through every schema upgrade.
 
 - Database file: `myapp.db`
 - Published app (v1.3.1): schema version `2`, local data only.
-- Development build: schema version `3`, including optional household sync.
+- Development build: schema version `4`, including linked backup imports.
 - Owner: `DatabaseService`
 - Source: `lib/data/services/database.service.dart`
 
@@ -30,6 +30,11 @@ Existing cards remain readable and default to Code 128 when the value is null.
 
 Schema `v3` adds the empty sync tables below. Existing cards and shopping items
 are unchanged. The tables stay empty until first sync is committed.
+
+### Version 3 to 4
+
+Schema `v4` adds an empty `sync_import` table. Existing collections,
+household state and queued edits are unchanged.
 
 ## Schema Change Checklist
 
@@ -98,7 +103,7 @@ Model mapping: `ShoppingItem`
 
 ## Sync tables
 
-Created by schema `v3`. Owner: `SyncStore` in
+Created by schemas `v3` and `v4`. Owner: `SyncStore` in
 `lib/data/sync/sync_store.dart`. See sections 9–10 of the cardea-sync contract.
 
 ```sql
@@ -106,15 +111,17 @@ CREATE TABLE sync_state (id INTEGER PRIMARY KEY CHECK (id = 1), revision INTEGER
 CREATE TABLE sync_base (entity TEXT NOT NULL, id TEXT NOT NULL, fields TEXT NOT NULL, PRIMARY KEY (entity, id))
 CREATE TABLE sync_edits (seq INTEGER PRIMARY KEY AUTOINCREMENT, edit_id TEXT NOT NULL UNIQUE, entity TEXT NOT NULL, entity_id TEXT NOT NULL, fields TEXT, status TEXT NOT NULL, ack_revision INTEGER, error_code TEXT)
 CREATE INDEX sync_edits_entity ON sync_edits (entity, entity_id)
+CREATE TABLE sync_import (entity TEXT PRIMARY KEY)
 ```
 
 | Table | Purpose |
 | --- | --- |
 | `sync_state` | One row with the installed household revision. No row means sync is off or first sync is pending. Local changes are not queued yet. |
+| `sync_import` | One row per restored collection (`card` or `item`) awaiting review. Its displayed rows stay local, including any subsequent edits. |
 | `sync_base` | The installed household data: `entity` is `card` or `item`, `fields` the synced fields as JSON (barcode formats as Cardea identifiers such as `ean13`). |
 | `sync_edits` | Local edits in order. `fields` holds the JSON fields to set, `NULL` for a deletion. `status` is `pending`, `acked` (with `ack_revision`) or `refused` (with `error_code`). |
 
-After first sync, `loyalty_cards` and `shopping_items` show `sync_base` with
+Except during import review, synced collections show `sync_base` with
 `sync_edits` applied in order. Card `usage_count` and `updated_at` stay local
 and are never synced. Leaving the household empties the sync tables and keeps
 the displayed data.
@@ -129,9 +136,8 @@ the displayed data.
   the same transaction as the change: all fields for a creation, only changed
   synced fields for an update (none for a usage count change), a deletion
   otherwise.
-- Import restore runs selected `setAll` operations through one SQLite
-  transaction before refreshing the viewmodels.
-
-**Known gap.** With sync active, this queues deletions for entries missing
-from an imported section. See the [required import workflow](features/household-sync.md#backup-import)
-before changing restore behavior.
+- [Backup import](features/household-sync.md#backup-import) bypasses `setAll`.
+  `SyncStore.restoreBackup` replaces selected local rows, clears only their
+  queued work and marks those collections for review when linked, all in
+  one transaction. Snapshots and live updates still refresh the household
+  base. Review commits the merge plan and removes the markers atomically.

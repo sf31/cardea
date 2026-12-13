@@ -10,7 +10,7 @@ class DatabaseService {
 
   DatabaseService._internal();
 
-  static const version = 3;
+  static const version = 4;
 
   Database? _db;
 
@@ -45,6 +45,7 @@ class DatabaseService {
       'CREATE TABLE $_shoppingItemsTable (id TEXT PRIMARY KEY, name TEXT, updated_at INTEGER, completed_at INTEGER)',
     );
     await _createSyncTables(db);
+    await _createImportTable(db);
   }
 
   static Future<void> _onUpgrade(
@@ -60,7 +61,13 @@ class DatabaseService {
     if (oldVersion < 3) {
       await _createSyncTables(db);
     }
+    if (oldVersion < 4) {
+      await _createImportTable(db);
+    }
   }
+
+  static Future<void> _createImportTable(Database db) =>
+      db.execute('CREATE TABLE sync_import (entity TEXT PRIMARY KEY)');
 
   /// Sync bookkeeping, empty until a household is linked. See SyncStore.
   static Future<void> _createSyncTables(Database db) async {

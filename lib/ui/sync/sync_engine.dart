@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:cardea/data/models/backup_data.model.dart';
 import 'package:cardea/data/sync/first_sync.dart';
 import 'package:cardea/data/sync/live_connection.dart';
 import 'package:cardea/data/sync/server_info.dart';
@@ -19,7 +20,7 @@ enum SyncStatus {
   /// Connection lost: changes are kept and sent after reconnecting.
   offline,
 
-  /// First sync found data on both sides; the user has to choose.
+  /// First sync or a local import needs the user's choice.
   needsChoice,
 
   /// The server speaks another protocol version.
@@ -233,6 +234,7 @@ class SyncEngine with ChangeNotifier {
     if (message['type'] != 'changed') return;
     unawaited(
       _serial(() async {
+        if (await store.installedRevision() == null) return;
         SyncChangeEvent event;
         try {
           event = SyncChangeEvent.fromJson(message);
@@ -240,7 +242,6 @@ class SyncEngine with ChangeNotifier {
           await _resync();
           return;
         }
-        if (await store.installedRevision() == null) return;
         if (await store.applyChangeEvent(event)) {
           onDataChanged();
         } else {
@@ -251,23 +252,56 @@ class SyncEngine with ChangeNotifier {
   }
 
   /// Runs [task] after all earlier work.
-  Future<void> _serial(Future<void> Function() task) {
+  Future<T> _serial<T>(Future<T> Function() task) {
     final next = _tail.then((_) => task());
-    _tail = next.catchError((Object _) {});
+    _tail = next.then<void>((_) {}, onError: (Object _) {});
     return next;
+  }
+
+  /// Wait for any in-flight upload before previewing unsent work. Keep live
+  /// events and automatic uploads behind the decision, without locking SQLite.
+  Future<bool> importBackup(
+    Future<BackupData?> Function(bool linked, Set<SyncEntity> unsent) confirm,
+  ) {
+    return _serial(() async {
+      if (account.isLoading) throw StateError('Session still loading.');
+      final session = account.session;
+      final linked = session != null;
+      final unsent = linked ? await store.unsentCollections() : <SyncEntity>{};
+      final backup = await confirm(linked, unsent);
+      if (backup == null) return false;
+      if (account.session != session) throw StateError('Session changed.');
+      await store.restoreBackup(backup, linked: linked);
+      onDataChanged();
+      if (linked && account.session == session) {
+        needsChoice = await store.pendingImports();
+        await _refreshRefused();
+        if (status == SyncStatus.upToDate || status == SyncStatus.needsChoice) {
+          _setStatus(SyncStatus.needsChoice);
+        }
+      }
+      return true;
+    });
   }
 
   void _dropConnection() => unawaited(_live?.close());
 
   Future<void> _fullSync() async {
+    final imports = await store.pendingImports();
     if (await store.installedRevision() == null) {
+      if (imports.isNotEmpty) {
+        needsChoice = imports;
+        _setStatus(SyncStatus.needsChoice);
+        return;
+      }
       if (!await _firstSync()) return;
     } else {
       await _upload();
     }
     await _resync();
     await _refreshRefused();
-    _setStatus(SyncStatus.upToDate);
+    needsChoice = imports;
+    _setStatus(imports.isEmpty ? SyncStatus.upToDate : SyncStatus.needsChoice);
   }
 
   /// Fetches household data before uploading anything. Returns `false`
@@ -315,6 +349,15 @@ class SyncEngine with ChangeNotifier {
     Map<SyncEntity, FirstSyncPlan> plans,
   ) {
     return _serial(() async {
+      if (account.session == null) {
+        throw const SyncApiException('unauthenticated');
+      }
+      if ((await store.pendingImports()).isNotEmpty) {
+        final latest = await householdData();
+        if (latest.revision != snapshot.revision) {
+          throw const SyncApiException('review_changed');
+        }
+      }
       await store.completeFirstSync(snapshot, plans);
       needsChoice = const {};
       onDataChanged();
@@ -393,13 +436,17 @@ class SyncEngine with ChangeNotifier {
   }
 
   void _localChange() {
-    if (status != SyncStatus.upToDate) return;
+    if (!_canUpload) return;
     _uploadTimer?.cancel();
     _uploadTimer = Timer(uploadDelay, _uploadNow);
   }
 
+  // Collections outside a pending import continue to sync normally.
+  bool get _canUpload =>
+      status == SyncStatus.upToDate || status == SyncStatus.needsChoice;
+
   void _uploadNow() {
-    if (status != SyncStatus.upToDate) return;
+    if (!_canUpload) return;
     unawaited(
       _serial(() async {
         await _upload();

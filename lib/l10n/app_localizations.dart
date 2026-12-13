@@ -449,7 +449,7 @@ abstract class AppLocalizations {
   /// Body text for the import confirmation dialog
   ///
   /// In en, this message translates to:
-  /// **'Importing this file will replace your current cards and shopping list.'**
+  /// **'Replace the selected collections on this device. Selecting a collection with 0 entries clears it.'**
   String get settingsImportConfirmBody;
 
   /// Confirm action text for the import confirmation dialog
@@ -1109,7 +1109,7 @@ abstract class AppLocalizations {
   /// Sync status: first sync needs a choice
   ///
   /// In en, this message translates to:
-  /// **'This device and the household both have cards or items. Cardea needs to ask how to combine them.'**
+  /// **'Review how to combine local and household data.'**
   String get syncStatusNeedsChoice;
 
   /// Strip above the navigation bar when offline
@@ -1175,8 +1175,32 @@ abstract class AppLocalizations {
   /// Import confirmation while sync is on
   ///
   /// In en, this message translates to:
-  /// **'This device syncs with your household. Importing this file replaces the cards and shopping list on every household device.'**
+  /// **'Your household data stays unchanged. Review the import in Settings → Sync before sharing it.'**
   String get settingsImportConfirmSyncedBody;
+
+  /// No description provided for @settingsImportUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsynced changes in these collections will be lost. Cancel and export a copy first to keep them.'**
+  String get settingsImportUnsent;
+
+  /// No description provided for @settingsImportPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported on this device. Open Settings → Sync when online to combine your data.'**
+  String get settingsImportPending;
+
+  /// No description provided for @firstSyncReviewChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Household data changed. Review the updated data before continuing.'**
+  String get firstSyncReviewChanged;
+
+  /// No description provided for @firstSyncImportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how to combine your import with household data. Merging can bring back previously deleted entries. If you leave now, the import stays on this device for later review.'**
+  String get firstSyncImportBody;
 
   /// Title of the first-sync choice screen
   ///

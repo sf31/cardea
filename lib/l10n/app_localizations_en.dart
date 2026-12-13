@@ -198,7 +198,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsImportConfirmBody =>
-      'Importing this file will replace your current cards and shopping list.';
+      'Replace the selected collections on this device. Selecting a collection with 0 entries clears it.';
 
   @override
   String get settingsImportConfirmAction => 'Import';
@@ -575,7 +575,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncStatusNeedsChoice =>
-      'This device and the household both have cards or items. Cardea needs to ask how to combine them.';
+      'Review how to combine local and household data.';
 
   @override
   String get syncStripOffline => 'Offline: changes will sync later';
@@ -611,7 +611,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsImportConfirmSyncedBody =>
-      'This device syncs with your household. Importing this file replaces the cards and shopping list on every household device.';
+      'Your household data stays unchanged. Review the import in Settings → Sync before sharing it.';
+
+  @override
+  String get settingsImportUnsent =>
+      'Unsynced changes in these collections will be lost. Cancel and export a copy first to keep them.';
+
+  @override
+  String get settingsImportPending =>
+      'Imported on this device. Open Settings → Sync when online to combine your data.';
+
+  @override
+  String get firstSyncReviewChanged =>
+      'Household data changed. Review the updated data before continuing.';
+
+  @override
+  String get firstSyncImportBody =>
+      'Choose how to combine your import with household data. Merging can bring back previously deleted entries. If you leave now, the import stays on this device for later review.';
 
   @override
   String get firstSyncTitle => 'Combine your data';

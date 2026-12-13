@@ -1,3 +1,4 @@
+import 'package:cardea/data/models/loyalty_card.model.dart';
 import 'package:cardea/data/sync/first_sync.dart';
 import 'package:cardea/data/sync/sync_api.dart';
 import 'package:cardea/data/sync/sync_models.dart';
@@ -23,7 +24,9 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
   SyncSnapshot? _household;
   Map<SyncEntity, Map<String, EntityFields>> _local = const {};
   CardAnalysis? _cards;
+  Set<SyncEntity> _imports = const {};
   final _choices = <SyncEntity, FirstSyncChoice>{};
+  final _drafts = <String, LoyaltyCard>{};
   final _decisions = <String, ConflictDecision>{};
   String? _error;
   bool _busy = true;
@@ -39,6 +42,10 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
     setState(() {
       _busy = true;
       _error = null;
+      _household = null;
+      _choices.clear();
+      _decisions.clear();
+      _drafts.clear();
     });
     try {
       final household = await engine.householdData();
@@ -55,43 +62,51 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
 
   Future<void> _readLocal(SyncSnapshot household) async {
     final store = context.read<SyncEngine>().store;
+    final imports = await store.pendingImports();
+    final scope =
+        await store.installedRevision() == null ? SyncEntity.values : imports;
     final local = {
-      for (final entity in SyncEntity.values)
-        entity: await store.localEntities(entity),
+      for (final entity in scope) entity: await store.localEntities(entity),
     };
-    final cards = analyzeCards(local[SyncEntity.card]!, household.cards);
+    final cards = analyzeCards(
+      local[SyncEntity.card] ?? const {},
+      household.cards,
+    );
     if (!mounted) return;
     setState(() {
+      _imports = imports;
       _local = local;
       _cards = cards;
       for (final entity in _needingChoice(household)) {
         _choices.putIfAbsent(entity, () => FirstSyncChoice.merge);
       }
-      _decisions.removeWhere(
-        (id, _) => !cards.conflicts.any((c) => c.localId == id),
-      );
     });
   }
 
-  /// Collections where both sides have data.
+  /// Imports always need review, even when one side is empty.
   List<SyncEntity> _needingChoice(SyncSnapshot household) => [
-    for (final entity in SyncEntity.values)
-      if ((_local[entity]?.isNotEmpty ?? false) &&
-          household.of(entity).isNotEmpty)
+    for (final entity in _local.keys)
+      if (_imports.contains(entity) ||
+          (_local[entity]!.isNotEmpty && household.of(entity).isNotEmpty))
         entity,
   ];
 
   Map<SyncEntity, FirstSyncPlan> _plans(SyncSnapshot household) {
     final plans = <SyncEntity, FirstSyncPlan>{};
-    for (final entity in SyncEntity.values) {
+    for (final entity in _local.keys) {
       final local = _local[entity]!;
       final choice = _choices[entity];
-      if (household.of(entity).isEmpty) {
+      if (choice == null && household.of(entity).isEmpty) {
         plans[entity] = FirstSyncPlan.uploadAll(local.keys);
       } else if (choice != null) {
         plans[entity] = switch (entity) {
           SyncEntity.item => planItems(local, household.items, choice),
-          SyncEntity.card => planCards(_cards!, choice, _decisions),
+          SyncEntity.card => planCards(
+            _cards!,
+            choice,
+            _decisions,
+            drafts: {for (final id in _drafts.keys) id: local[id]!},
+          ),
         };
       }
     }
@@ -105,14 +120,23 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
   Future<void> _editCard(String id) async {
     final household = _household!;
     final cardVm = context.read<LoyaltyCardViewModel>();
-    final card = cardVm.cardList.where((card) => card.id == id).firstOrNull;
+    final card =
+        _drafts[id] ??
+        cardVm.cardList.where((card) => card.id == id).firstOrNull;
     if (card == null) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => LoyaltyCardManager(card: card)),
+    final draft = await Navigator.of(context).push(
+      MaterialPageRoute<LoyaltyCard>(
+        builder: (_) => LoyaltyCardManager(card: card, draftOnly: true),
+      ),
     );
-    if (!mounted) return;
-    _decisions[id] = ConflictDecision.add;
-    await _readLocal(household);
+    if (!mounted || draft == null) return;
+    setState(() {
+      _drafts[id] = draft;
+      _decisions[id] = ConflictDecision.add;
+      final cards = _local[SyncEntity.card]!;
+      cards[id] = cardVm.repository.syncFields(draft);
+      _cards = analyzeCards(cards, household.cards);
+    });
   }
 
   Future<void> _confirm() async {
@@ -124,7 +148,7 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
 
     int removed(SyncEntity entity) =>
         (plans[entity] ?? const FirstSyncPlan())
-            .removed(_local[entity]!.keys)
+            .removed(_local[entity]?.keys ?? const <String>[])
             .length;
     final cards = removed(SyncEntity.card);
     final items = removed(SyncEntity.item);
@@ -139,8 +163,22 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
     }
 
     setState(() => _busy = true);
-    await engine.completeFirstSync(household, plans);
-    if (mounted) navigator.pop();
+    try {
+      await engine.completeFirstSync(household, plans);
+      if (mounted) navigator.pop();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _household = null;
+        _error =
+            error is SyncApiException
+                ? error.code == 'review_changed'
+                    ? l10n.firstSyncReviewChanged
+                    : syncErrorMessage(l10n, error)
+                : l10n.persistenceSaveError;
+      });
+    }
   }
 
   @override
@@ -174,7 +212,11 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
               : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Text(l10n.firstSyncBody),
+                  Text(
+                    _imports.isEmpty
+                        ? l10n.firstSyncBody
+                        : l10n.firstSyncImportBody,
+                  ),
                   for (final entity in _needingChoice(household))
                     _collection(context, entity, household),
                   const SizedBox(height: 24),
@@ -257,7 +299,10 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
     final l10n = AppLocalizations.of(context)!;
     final decision = _decisions[conflict.localId];
     final similar = conflict.household.values
-        .map((card) => '${card['name']} · ${card['barcode']}')
+        .map(
+          (card) =>
+              '${card['name']} · ${card['barcode']} · ${card['barcodeFormat']}',
+        )
         .join('\n');
 
     return Card(
@@ -268,7 +313,7 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '${conflict.local['name']} · ${conflict.local['barcode']}',
+              '${conflict.local['name']} · ${conflict.local['barcode']} · ${conflict.local['barcodeFormat']}',
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(height: 4),

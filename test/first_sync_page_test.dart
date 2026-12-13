@@ -20,12 +20,16 @@ EntityFields card(String name, String barcode) => {
   'color': 0xFF000000,
 };
 
-Future<FakeSyncEngine> showPage(WidgetTester tester) async {
+Future<FakeSyncEngine> showPage(
+  WidgetTester tester, {
+  Set<SyncEntity> imports = const {},
+}) async {
   // Tall enough that the whole choice list is built.
   await tester.binding.setSurfaceSize(const Size(800, 2400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final engine =
       FakeSyncEngine()
+        ..imports = imports
         ..household = SyncSnapshot(
           revision: 3,
           cards: {'hCoop': card('Coop', '1'), 'hConad': card('Conad', '2')},
@@ -74,6 +78,16 @@ Future<void> tapContinue(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('partial import offers only the selected collection', (
+    tester,
+  ) async {
+    final engine = await showPage(tester, imports: {SyncEntity.item});
+    expect(find.text('Loyalty Cards'), findsNothing);
+    expect(find.text('Shopping List'), findsOneWidget);
+    await tapContinue(tester);
+    expect(engine.completedPlans!.keys, [SyncEntity.item]);
+  });
+
   testWidgets('merges after every similar card is decided', (tester) async {
     final engine = await showPage(tester);
 

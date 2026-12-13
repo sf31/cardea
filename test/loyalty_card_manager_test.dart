@@ -47,6 +47,7 @@ Future<MemoryLoyaltyCardRepository> showManager(
   WidgetTester tester,
   LoyaltyCard card, {
   bool isNewCard = true,
+  bool draftOnly = false,
   List<LoyaltyCard> stored = const [],
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
@@ -69,8 +70,13 @@ Future<MemoryLoyaltyCardRepository> showManager(
   tester
       .state<NavigatorState>(find.byType(Navigator))
       .push(
-        MaterialPageRoute<void>(
-          builder: (_) => LoyaltyCardManager(card: card, isNewCard: isNewCard),
+        MaterialPageRoute<LoyaltyCard>(
+          builder:
+              (_) => LoyaltyCardManager(
+                card: card,
+                isNewCard: isNewCard,
+                draftOnly: draftOnly,
+              ),
         ),
       );
   await tester.pumpAndSettle();
@@ -87,6 +93,25 @@ Future<void> save(WidgetTester tester, String label) async {
 }
 
 void main() {
+  testWidgets(
+    'conflict review saves only a draft and cannot delete the original',
+    (tester) async {
+      final card = newCard(barcode: '1234')..name = 'Original';
+      final repository = await showManager(
+        tester,
+        card,
+        isNewCard: false,
+        draftOnly: true,
+        stored: [card],
+      );
+      expect(find.text('Delete'), findsNothing);
+      await tester.enterText(field('Card Name'), 'Edited');
+      await save(tester, 'Save');
+      expect(repository.cards.single.name, 'Original');
+      expect(find.byType(LoyaltyCardManager), findsNothing);
+    },
+  );
+
   testWidgets('preview follows the typed name and picked color', (
     tester,
   ) async {

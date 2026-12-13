@@ -198,7 +198,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsImportConfirmBody =>
-      'Importare questo file sostituirà le carte e la lista della spesa attuali.';
+      'Sostituisci le raccolte selezionate su questo dispositivo. Se selezioni una raccolta con 0 elementi, verrà svuotata.';
 
   @override
   String get settingsImportConfirmAction => 'Importa';
@@ -579,7 +579,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get syncStatusNeedsChoice =>
-      'Sia questo dispositivo sia la famiglia hanno carte o articoli. Cardea deve chiederti come unirli.';
+      'Scegli come unire i dati locali con quelli della famiglia.';
 
   @override
   String get syncStripOffline =>
@@ -618,7 +618,23 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsImportConfirmSyncedBody =>
-      'Questo dispositivo è sincronizzato con la tua famiglia. Importare questo file sostituirà le carte e la lista della spesa su tutti i dispositivi della famiglia.';
+      'I dati della famiglia resteranno invariati. Controlla i dati importati in Impostazioni → Sincronizzazione prima di condividerli.';
+
+  @override
+  String get settingsImportUnsent =>
+      'Le modifiche non sincronizzate in queste raccolte andranno perse. Per conservarle, annulla ed esporta prima una copia.';
+
+  @override
+  String get settingsImportPending =>
+      'Dati importati sul dispositivo. Quando sei online, apri Impostazioni → Sincronizzazione per unire i dati.';
+
+  @override
+  String get firstSyncReviewChanged =>
+      'I dati della famiglia sono cambiati. Controlla i dati aggiornati prima di continuare.';
+
+  @override
+  String get firstSyncImportBody =>
+      'Scegli come unire i dati importati con quelli della famiglia. Unendoli potresti ripristinare elementi eliminati in precedenza. Se esci ora, i dati importati rimarranno sul dispositivo per una verifica successiva.';
 
   @override
   String get firstSyncTitle => 'Unisci i tuoi dati';
