@@ -83,9 +83,7 @@ void main() {
       expect(normalizeCode('048291'), '048291');
       expect(normalizeCode('48291'), isNull);
       expect(normalizeCode('4829130'), isNull);
-      // Codes from servers before six-digit codes.
-      expect(normalizeCode(' k7qm4pzx '), 'K7QM4PZX');
-      expect(normalizeCode('K7QM4PZ1'), isNull, reason: '1 is not allowed');
+      expect(normalizeCode('K7QM4PZX'), isNull, reason: 'digits only');
 
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
       expect(validateEmail(l10n, ' family@example.com '), isNull);
