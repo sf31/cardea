@@ -250,6 +250,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncLearnMore => 'Learn more';
 
   @override
+  String get syncShowPassword => 'Show password';
+
+  @override
+  String get syncHidePassword => 'Hide password';
+
+  @override
   String get syncLearnMoreTitle => 'How sync works';
 
   @override

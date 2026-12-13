@@ -251,6 +251,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get syncLearnMore => 'Scopri di più';
 
   @override
+  String get syncShowPassword => 'Mostra password';
+
+  @override
+  String get syncHidePassword => 'Nascondi password';
+
+  @override
   String get syncLearnMoreTitle => 'Come funziona la sincronizzazione';
 
   @override

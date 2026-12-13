@@ -222,7 +222,8 @@ class EmailField extends StatelessWidget {
   }
 }
 
-class PasswordField extends StatelessWidget {
+/// A password input with a button that shows or hides what was typed.
+class PasswordField extends StatefulWidget {
   const PasswordField({
     super.key,
     required this.controller,
@@ -239,22 +240,41 @@ class PasswordField extends StatelessWidget {
   final FormFieldValidator<String>? validator;
 
   @override
+  State<PasswordField> createState() => _PasswordFieldState();
+}
+
+class _PasswordFieldState extends State<PasswordField> {
+  bool _visible = false;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return TextFormField(
-      controller: controller,
-      enabled: enabled,
-      obscureText: true,
+      controller: widget.controller,
+      enabled: widget.enabled,
+      obscureText: !_visible,
       autocorrect: false,
       enableSuggestions: false,
       autofillHints: [
-        isNew ? AutofillHints.newPassword : AutofillHints.password,
+        widget.isNew ? AutofillHints.newPassword : AutofillHints.password,
       ],
       decoration: InputDecoration(
         border: const OutlineInputBorder(),
-        labelText: label,
+        labelText: widget.label,
+        suffixIcon: IconButton(
+          tooltip: _visible ? l10n.syncHidePassword : l10n.syncShowPassword,
+          icon: Icon(
+            _visible
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
+          ),
+          onPressed:
+              widget.enabled
+                  ? () => setState(() => _visible = !_visible)
+                  : null,
+        ),
       ),
-      validator: validator ?? (value) => validatePassword(l10n, value),
+      validator: widget.validator ?? (value) => validatePassword(l10n, value),
     );
   }
 }

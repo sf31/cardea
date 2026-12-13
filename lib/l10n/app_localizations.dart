@@ -542,6 +542,18 @@ abstract class AppLocalizations {
   /// **'Learn more'**
   String get syncLearnMore;
 
+  /// No description provided for @syncShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get syncShowPassword;
+
+  /// No description provided for @syncHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get syncHidePassword;
+
   /// No description provided for @syncLearnMoreTitle.
   ///
   /// In en, this message translates to:

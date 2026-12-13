@@ -192,6 +192,32 @@ void main() {
     expect(account.takeRegistration(), isFalse);
   });
 
+  testWidgets('shows and hides the typed password', (tester) async {
+    final account = await loadedAccount(FakeSyncApi());
+    await pumpApp(
+      tester,
+      account,
+      SyncSignInPage(serverUrl: serverUrl, info: info()),
+    );
+    bool obscured() =>
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: find.widgetWithText(TextFormField, 'Password'),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .obscureText;
+
+    expect(obscured(), isTrue);
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pump();
+    expect(obscured(), isFalse);
+    await tester.tap(find.byTooltip('Hide password'));
+    await tester.pump();
+    expect(obscured(), isTrue);
+  });
+
   testWidgets('shows sign-in errors and keeps the device signed out', (
     tester,
   ) async {

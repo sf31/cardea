@@ -90,6 +90,8 @@
     "syncHeadline": "Sincronizza carte e lista della spesa",
     "syncSubtitle": "Condividi carte fedeltà e lista della spesa con tutta la famiglia, su tutti i suoi dispositivi.",
     "syncLearnMore": "Scopri di più",
+    "syncShowPassword": "Mostra password",
+    "syncHidePassword": "Nascondi password",
     "syncLearnMoreTitle": "Come funziona la sincronizzazione",
     "syncStartBtn": "Attiva la sincronizzazione",
     "syncOwnServerBtn": "Usa il mio server",

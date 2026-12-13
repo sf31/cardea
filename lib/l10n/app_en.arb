@@ -317,6 +317,8 @@
     "syncHeadline": "Sync your cards and shopping list",
     "syncSubtitle": "Share loyalty cards and the shopping list with everyone in your household, on all their devices.",
     "syncLearnMore": "Learn more",
+    "syncShowPassword": "Show password",
+    "syncHidePassword": "Hide password",
     "syncLearnMoreTitle": "How sync works",
     "syncStartBtn": "Turn on sync",
     "syncOwnServerBtn": "Use my own server",
