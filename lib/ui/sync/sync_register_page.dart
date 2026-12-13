@@ -3,6 +3,7 @@ import 'package:cardea/data/sync/sync_api.dart';
 import 'package:cardea/l10n/app_localizations.dart';
 import 'package:cardea/ui/sync/sync_account.viewmodel.dart';
 import 'package:cardea/ui/sync/sync_forms.dart';
+import 'package:cardea/ui/sync/sync_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -137,7 +138,12 @@ class _SyncRegisterPageState extends State<SyncRegisterPage> {
         email: email,
         createdHousehold: true,
       );
-      if (mounted) Navigator.of(context).pop();
+      // Back to the Sync page, which now shows the account.
+      if (mounted) {
+        Navigator.of(context).popUntil(
+          (route) => route.settings.name == SyncPage.routeName || route.isFirst,
+        );
+      }
     });
   }
 
@@ -156,7 +162,12 @@ class _SyncRegisterPageState extends State<SyncRegisterPage> {
             padding: const EdgeInsets.all(16),
             children: [
               if (codeSentTo == null) ...[
-                Text(l10n.syncRegisterBody(widget.serverUrl.host)),
+                Text(l10n.syncRegisterBody(syncServerName(widget.serverUrl))),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.syncIntroOperator,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 const SizedBox(height: 24),
                 EmailField(controller: _email, enabled: !_busy),
                 const SizedBox(height: 16),

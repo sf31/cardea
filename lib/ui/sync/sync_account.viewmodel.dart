@@ -1,3 +1,4 @@
+import 'package:cardea/data/sync/server_info.dart';
 import 'package:cardea/data/sync/sync_api.dart';
 import 'package:cardea/data/sync/sync_session.dart';
 import 'package:flutter/foundation.dart';
@@ -34,6 +35,16 @@ class SyncAccountViewModel with ChangeNotifier {
   }
 
   SyncSession? get session => _session;
+
+  /// Fetches `GET /v1/info` from [baseUrl].
+  Future<ServerInfo> fetchInfo(Uri baseUrl) async {
+    final api = apiFor(baseUrl);
+    try {
+      return await api.getInfo();
+    } finally {
+      api.close();
+    }
+  }
 
   /// Only the first connection after successful registration can seed a
   /// household. Restoring a saved session never grants this permission.

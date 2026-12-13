@@ -299,13 +299,6 @@ Future<void> pumpApp(
   await tester.pumpAndSettle();
 }
 
-/// Opens [page] above the Sync screen, as the server screen does.
-Future<void> openFromSyncPage(WidgetTester tester, Widget page) async {
-  final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-  navigator.push(MaterialPageRoute<void>(builder: (_) => page));
-  await tester.pumpAndSettle();
-}
-
 Future<void> enter(WidgetTester tester, String label, String text) async {
   await tester.enterText(find.widgetWithText(TextFormField, label), text);
 }

@@ -9,10 +9,20 @@ The separate cardea-sync repository owns the protocol in `docs/api-v1.md`.
 
 - Explain that all cards and shopping items, including completed ones, will
   be shared. The operator can read them. V1 has no end-to-end encryption.
-- Offer the official server when available and allow a custom address.
-  Check compatibility and server features before collecting credentials.
-  Distinguish an outage from closed registration. Keep sign-in and invitations
-  available when only registration is closed. Never switch servers silently.
+- Signed out, Sync shows a short introduction, **Learn more** (sharing,
+  offline changes, what stays local, privacy) and one **Turn on sync**
+  button. It uses **Cardea** at `https://cardea-api.fede.im` and never names
+  a server. **Turn on sync** offers **Create a household**, **Join a
+  household** and **Sign in**.
+- **Use my own server** accepts a self-hosted address and shows what the
+  server reports: address, server version, sync protocol against the app's,
+  features and limits. Show custom destinations in full before sign-in,
+  registration or invitation acceptance. Signed in, only a self-hosted
+  account shows its server, with the same details. Existing sessions keep
+  their server.
+- Check compatibility before collecting credentials. Distinguish an outage
+  from closed registration. Keep sign-in and invitations available when only
+  registration is closed. Never switch servers silently.
 - Create one account with a shared email and password, sign in, or accept
   a single-use invitation by QR or link. Confirm the destination before
   claiming an invitation. Suggest an editable device name.
@@ -124,7 +134,6 @@ new household.
 
 ## Implementation gaps
 
-- The current build requires a server address. The official service is planned.
 - First sync checks the latest household snapshot before applying decisions
   and verifies local data in the same transaction as the changes. V1 cannot
   prevent a concurrent household edit between that check and upload.

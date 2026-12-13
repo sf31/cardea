@@ -70,29 +70,48 @@ class _SyncJoinPageState extends State<SyncJoinPage> {
         children: [
           Text(l10n.syncJoinBody),
           const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: _scan,
-            icon: const Icon(Icons.qr_code_scanner),
-            label: Text(l10n.syncScanInvitationBtn),
-          ),
-          const SizedBox(height: 24),
-          TextField(
-            controller: _link,
-            keyboardType: TextInputType.url,
-            autocorrect: false,
-            enableSuggestions: false,
-            onSubmitted: _open,
-            decoration: InputDecoration(
-              border: const OutlineInputBorder(),
-              labelText: l10n.syncInvitationLinkLabel,
-              hintText: 'cardea-sync://link?…',
-              errorText: _error,
+          Card.filled(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              contentPadding: const EdgeInsets.all(16),
+              leading: const CircleAvatar(child: Icon(Icons.qr_code_scanner)),
+              title: Text(l10n.syncScanInvitationBtn),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: _scan,
             ),
           ),
-          const SizedBox(height: 16),
-          OutlinedButton(
-            onPressed: () => _open(_link.text),
-            child: Text(l10n.syncContinueBtn),
+          const SizedBox(height: 8),
+          Card.outlined(
+            clipBehavior: Clip.antiAlias,
+            child: ExpansionTile(
+              tilePadding: const EdgeInsets.all(16),
+              shape: const Border(),
+              leading: const CircleAvatar(child: Icon(Icons.link)),
+              title: Text(l10n.syncPasteInvitation),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: _link,
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  onSubmitted: _open,
+                  decoration: InputDecoration(
+                    border: const OutlineInputBorder(),
+                    labelText: l10n.syncInvitationLinkLabel,
+                    hintText: 'cardea-sync://link?…',
+                    errorText: _error,
+                    errorMaxLines: 3,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () => _open(_link.text),
+                  child: Text(l10n.syncContinueBtn),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -247,11 +266,11 @@ class _SyncJoinConfirmPageState extends State<SyncJoinConfirmPage> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              l10n.syncJoinConfirmTitle(widget.invitation.serverUrl.host),
+              l10n.syncJoinConfirmTitle(
+                syncServerName(widget.invitation.serverUrl),
+              ),
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: 8),
-            Text(widget.invitation.serverUrl.toString()),
             const SizedBox(height: 16),
             if (linked)
               Text(l10n.syncAlreadyLinked)

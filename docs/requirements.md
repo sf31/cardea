@@ -31,7 +31,7 @@ sync is in development and has no production accounts yet.
 - One trusted household shares all cards and one list. Every linked device
   can edit them. No private subsets, per-person roles or primary device.
 - Support self-hosting. Offer the official service as the default choice
-  within optional sync once available. The operator controls registration
+  within optional sync. The operator controls registration
   according to capacity.
 
 ## Preventing accidental loss

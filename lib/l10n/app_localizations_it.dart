@@ -241,8 +241,100 @@ class AppLocalizationsIt extends AppLocalizations {
   String get syncTitle => 'Sincronizzazione';
 
   @override
+  String get syncHeadline => 'Sincronizza carte e lista della spesa';
+
+  @override
+  String get syncSubtitle =>
+      'Condividi carte fedeltà e lista della spesa con tutta la famiglia, su tutti i suoi dispositivi.';
+
+  @override
+  String get syncLearnMore => 'Scopri di più';
+
+  @override
+  String get syncLearnMoreTitle => 'Come funziona la sincronizzazione';
+
+  @override
+  String get syncStartBtn => 'Attiva la sincronizzazione';
+
+  @override
+  String get syncOwnServerBtn => 'Usa il mio server';
+
+  @override
+  String get syncStartQuestion => 'Come vuoi iniziare?';
+
+  @override
+  String syncUsingServer(String server) {
+    return 'Server: $server';
+  }
+
+  @override
+  String get syncNotAvailableNow =>
+      'La sincronizzazione non è disponibile al momento. Controlla la connessione e riprova.';
+
+  @override
+  String get syncUpdateAppNeeded =>
+      'Aggiorna Cardea per usare la sincronizzazione.';
+
+  @override
+  String get syncCreateHouseholdTitle => 'Crea una famiglia';
+
+  @override
+  String get syncCreateHouseholdBody =>
+      'Inizia da qui se è il primo dispositivo della famiglia.';
+
+  @override
+  String get syncCreateHouseholdClosed =>
+      'Al momento non è possibile creare nuove famiglie.';
+
+  @override
+  String get syncJoinOptionBody =>
+      'Un altro dispositivo è già collegato? Inquadra il codice che mostra.';
+
+  @override
+  String get syncSignInOptionBody => 'Hai già un account della famiglia.';
+
+  @override
+  String get syncOwnServerTitle => 'Il tuo server';
+
+  @override
+  String get syncOwnServerBody =>
+      'Connettiti a un server di sincronizzazione Cardea gestito da te o da qualcuno di cui ti fidi.';
+
+  @override
+  String get syncConnectBtn => 'Connetti';
+
+  @override
+  String get syncContinueWithServer => 'Continua con questo server';
+
+  @override
+  String get syncVersionsTitle => 'Versione';
+
+  @override
+  String get syncProtocolLabel => 'Protocollo di sincronizzazione';
+
+  @override
+  String syncProtocolValue(int server, int app) {
+    return '$server (app: $app)';
+  }
+
+  @override
+  String get syncFeaturesTitle => 'Funzioni';
+
+  @override
+  String get syncLimitsTitle => 'Limiti';
+
+  @override
+  String get syncServerMaxEditsLabel => 'Modifiche per richiesta';
+
+  @override
+  String get syncServerMaxRequestLabel => 'Dimensione richiesta';
+
+  @override
+  String get syncPasteInvitation => 'Incolla link di invito';
+
+  @override
   String get syncIntroBody =>
-      'La sincronizzazione è facoltativa e Cardea funziona offline anche senza. Quando la attivi, le carte e la lista della spesa vengono condivise con tutti i dispositivi collegati all\'account della tua famiglia.';
+      'Tutta la famiglia può vedere e modificare le carte e gli articoli della lista, anche quelli completati. Le modifiche offline si sincronizzano quando riapri l’app o torni online.';
 
   @override
   String get syncIntroLocal =>
@@ -250,7 +342,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get syncIntroOperator =>
-      'I tuoi dati vengono salvati su un server scelto da te. Chi gestisce quel server può leggerli, quindi scegline uno di cui ti fidi.';
+      'Chi gestisce il servizio di sincronizzazione può leggere le tue carte e la lista della spesa.';
 
   @override
   String get syncServerAddressLabel => 'Indirizzo del server';
@@ -261,9 +353,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get syncServerAddressInvalid =>
       'Inserisci un indirizzo HTTPS valido, ad esempio sync.example.com.';
-
-  @override
-  String get syncCheckServerBtn => 'Verifica server';
 
   @override
   String get syncServerUnreachable =>
@@ -439,10 +528,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get syncChangeEmailBtn => 'Usa un\'altra email';
 
   @override
-  String get syncRegistrationClosed =>
-      'Questo server non accetta nuovi account.';
-
-  @override
   String get syncServerLabel => 'Server';
 
   @override
@@ -508,7 +593,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get syncInvitationBody =>
-      'Sull\'altro dispositivo apri Cardea, vai in Impostazioni > Sincronizzazione > Unisciti con un invito e inquadra questo codice. In alternativa puoi inviare il link.';
+      'Sull\'altro dispositivo apri Cardea, vai in Impostazioni → Sincronizzazione → Attiva la sincronizzazione → Unisciti a una famiglia e inquadra questo codice. In alternativa puoi inviare il link.';
 
   @override
   String syncInvitationExpires(String time) {
@@ -523,14 +608,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Chiunque abbia questo link può unirsi alla tua famiglia finché non viene usato o scade. Condividilo solo con persone di cui ti fidi.';
 
   @override
-  String get syncJoinTitle => 'Unisciti con un invito';
+  String get syncJoinTitle => 'Unisciti a una famiglia';
 
   @override
   String get syncJoinBody =>
-      'Su un dispositivo già sincronizzato apri Impostazioni > Sincronizzazione > Aggiungi un dispositivo. Poi inquadra qui il codice o incolla il link condiviso.';
+      'Per creare un invito, su un dispositivo già collegato apri Impostazioni → Sincronizzazione → Aggiungi un dispositivo.';
 
   @override
-  String get syncScanInvitationBtn => 'Inquadra il codice di invito';
+  String get syncScanInvitationBtn => 'Scansiona codice QR';
 
   @override
   String get syncInvitationLinkLabel => 'Link di invito';

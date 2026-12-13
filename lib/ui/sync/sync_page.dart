@@ -40,6 +40,7 @@ class SyncPage extends StatelessWidget {
     }
     return account.session == null
         ? SyncServerPage(
+          fetchInfo: account.fetchInfo,
           sessionEnd: account.sessionEnd,
           onDismissSessionEnd: account.dismissSessionEnd,
         )
@@ -277,11 +278,20 @@ class _SyncAccountPageState extends State<SyncAccountPage> {
               },
             ),
             const SyncRefusedList(),
-            ListTile(
-              leading: const Icon(Icons.dns_outlined),
-              title: Text(l10n.syncServerLabel),
-              subtitle: Text(session.serverUrl.toString()),
-            ),
+            // Only self-hosters see where their data lives.
+            if (session.serverUrl != cardeaServer)
+              ListTile(
+                leading: const Icon(Icons.dns_outlined),
+                title: Text(l10n.syncServerLabel),
+                subtitle: Text(session.serverUrl.toString()),
+                trailing: const Icon(Icons.chevron_right),
+                onTap:
+                    () => showServerDetails(
+                      context,
+                      session.serverUrl,
+                      context.read<SyncAccountViewModel>().fetchInfo,
+                    ),
+              ),
             if (session.email != null)
               ListTile(
                 leading: const Icon(Icons.alternate_email),

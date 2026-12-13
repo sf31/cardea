@@ -133,7 +133,7 @@ void main() {
     await tester.tap(find.text('Delete account'));
     await tester.pumpAndSettle();
 
-    expect(api.calls.last, 'deleteAccount tok household1');
+    expect(api.calls, contains('deleteAccount tok household1'));
     expect(account.session, isNull);
     expect(account.sessionEnd, SyncSessionEnd.accountDeleted);
     expect(await SyncSessionStore().load(), isNull);

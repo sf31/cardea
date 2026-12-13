@@ -12,8 +12,9 @@ or analytics. You can export your own JSON backup from Settings.
 shopping list across a household through a trusted
 [cardea-sync](https://github.com/sf31/cardea-sync) server.
 
-- In **Settings → Sync**, enter the server's address, then create a household
+- In **Settings → Sync**, tap **Turn on sync**, then create a household
   account or sign in. Add more phones with an invitation QR code or link.
+  **Use my own server** connects to a self-hosted server instead.
 - Changes are saved on the phone first and sync while the app is open.
 - Deletions sync too. Signing out or deleting the account keeps your data on the phone.
 - Synced data is not end-to-end encrypted: whoever runs the server can read

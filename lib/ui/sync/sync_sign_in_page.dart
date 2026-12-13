@@ -3,6 +3,7 @@ import 'package:cardea/data/sync/sync_api.dart';
 import 'package:cardea/l10n/app_localizations.dart';
 import 'package:cardea/ui/sync/sync_account.viewmodel.dart';
 import 'package:cardea/ui/sync/sync_forms.dart';
+import 'package:cardea/ui/sync/sync_page.dart';
 import 'package:cardea/ui/sync/sync_password_reset_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -77,7 +78,12 @@ class _SyncSignInPageState extends State<SyncSignInPage> {
         deviceName: deviceName,
         email: email,
       );
-      if (mounted) Navigator.of(context).pop();
+      // Back to the Sync page, which now shows the account.
+      if (mounted) {
+        Navigator.of(context).popUntil(
+          (route) => route.settings.name == SyncPage.routeName || route.isFirst,
+        );
+      }
     } on SyncApiException catch (error) {
       if (mounted) setState(() => _error = syncErrorMessage(l10n, error));
     } finally {
@@ -96,7 +102,12 @@ class _SyncSignInPageState extends State<SyncSignInPage> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(l10n.syncSignInBody(widget.serverUrl.host)),
+              Text(l10n.syncSignInBody(syncServerName(widget.serverUrl))),
+              const SizedBox(height: 8),
+              Text(
+                l10n.syncIntroOperator,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
               const SizedBox(height: 24),
               EmailField(controller: _email, enabled: !_busy),
               const SizedBox(height: 16),

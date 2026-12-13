@@ -3,6 +3,10 @@ import 'package:cardea/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+/// Only the exact official endpoint gets the Cardea name.
+String syncServerName(Uri server) =>
+    server == cardeaServer ? 'Cardea' : server.toString();
+
 /// A message for a failed sync request.
 String syncErrorMessage(AppLocalizations l10n, SyncApiException error) {
   switch (error.code) {

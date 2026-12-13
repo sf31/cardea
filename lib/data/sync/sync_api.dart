@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'server_info.dart';
 import 'sync_models.dart';
 
+final cardeaServer = Uri.parse('https://cardea-api.fede.im');
+
 /// Turns what the user typed into a sync server base URL, without `/v1`.
 ///
 /// Adds `https://` when no scheme is given. Plain HTTP is accepted only in

@@ -99,17 +99,18 @@ void main() {
     final api = FakeSyncApi();
     final account = await loadedAccount(api);
     await pumpApp(tester, account, const SyncPage());
-    await openFromSyncPage(
-      tester,
-      SyncRegisterPage(serverUrl: serverUrl, info: info()),
-    );
+    await tester.tap(find.text('Turn on sync'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create a household'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('cardea-api.fede.im'), findsNothing);
 
     // Only the email is asked first.
     expect(find.widgetWithText(TextFormField, 'Password'), findsNothing);
     await enter(tester, 'Email', ' Family@Example.com ');
     await tester.tap(find.text('Send code'));
     await tester.pumpAndSettle();
-    expect(api.calls, ['requestAccount family@example.com']);
+    expect(api.calls, ['getInfo', 'requestAccount family@example.com']);
     expect(find.textContaining('family@example.com'), findsOneWidget);
 
     await enter(tester, 'Code from the email', 'k7qm4pzx');
@@ -134,6 +135,7 @@ void main() {
         'confirmAccount family@example.com K7QM4PZX household1 Kitchen tablet',
       ),
     );
+    expect(account.session?.serverUrl, cardeaServer);
     expect(account.session?.email, 'family@example.com');
     expect(account.takeRegistration(), isTrue);
     expect(account.takeRegistration(), isFalse);
@@ -166,22 +168,27 @@ void main() {
     expect(api.calls, [
       'createAccount family@example.com household1 Android phone',
     ]);
-    expect(account.session, isNotNull);
+    expect(account.session?.serverUrl, serverUrl);
     expect(account.takeRegistration(), isTrue);
   });
 
   testWidgets('signing in cannot seed an empty household', (tester) async {
     final account = await loadedAccount(FakeSyncApi());
     await pumpApp(tester, account, const SyncPage());
-    await openFromSyncPage(
-      tester,
-      SyncSignInPage(serverUrl: serverUrl, info: info()),
-    );
+    await tester.tap(find.text('Turn on sync'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('cardea-api.fede.im'), findsNothing);
     await enter(tester, 'Email', 'family@example.com');
     await enter(tester, 'Password', 'household1');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
-    expect(account.session, isNotNull);
+    expect(account.session?.serverUrl, cardeaServer);
+    // Back on the Sync page, which shows the account without a server row.
+    expect(find.text('Sign out'), findsOneWidget);
+    expect(find.text('Server'), findsNothing);
+    expect(find.textContaining('cardea-api.fede.im'), findsNothing);
     expect(account.takeRegistration(), isFalse);
   });
 
@@ -215,6 +222,32 @@ void main() {
     expect(find.text('Email or password is incorrect.'), findsOneWidget);
   });
 
+  testWidgets('only a self-hosted account shows its server', (tester) async {
+    final api = FakeSyncApi();
+    final account = await loadedAccount(api);
+    await account.signedIn(
+      serverUrl: cardeaServer,
+      grant: grant,
+      deviceName: 'Phone',
+    );
+    await pumpApp(tester, account, const SyncPage());
+    expect(find.text('Server'), findsNothing);
+    expect(find.textContaining('cardea-api.fede.im'), findsNothing);
+
+    await account.signedIn(
+      serverUrl: serverUrl,
+      grant: grant,
+      deviceName: 'Phone',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Server'), findsOneWidget);
+    await tester.tap(find.text('https://sync.example.com'));
+    await tester.pumpAndSettle();
+    expect(api.calls, contains('getInfo'));
+    expect(find.text('Compatible server'), findsOneWidget);
+    expect(find.text('0.2.0'), findsOneWidget);
+  });
+
   testWidgets('signs out after confirmation', (tester) async {
     final api = FakeSyncApi();
     final account = await loadedAccount(api);
@@ -231,8 +264,8 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
     await tester.pumpAndSettle();
 
-    expect(api.calls.last, 'signOut tok');
+    expect(api.calls, contains('signOut tok'));
     expect(account.session, isNull);
-    expect(find.text('Check server'), findsOneWidget);
+    expect(find.text('Turn on sync'), findsOneWidget);
   });
 }

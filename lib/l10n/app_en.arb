@@ -314,7 +314,53 @@
     "@syncTitle": {
         "description": "Title of the sync screen and its settings entry"
     },
-    "syncIntroBody": "Sync is optional and Cardea keeps working offline without it. When you turn it on, your cards and shopping list are shared with every device signed in to your household account.",
+    "syncHeadline": "Sync your cards and shopping list",
+    "syncSubtitle": "Share loyalty cards and the shopping list with everyone in your household, on all their devices.",
+    "syncLearnMore": "Learn more",
+    "syncLearnMoreTitle": "How sync works",
+    "syncStartBtn": "Turn on sync",
+    "syncOwnServerBtn": "Use my own server",
+    "syncStartQuestion": "How do you want to start?",
+    "syncUsingServer": "Server: {server}",
+    "@syncUsingServer": {
+        "description": "Shows the self-hosted server the user chose",
+        "placeholders": {
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "syncNotAvailableNow": "Sync isn't available right now. Check your connection and try again.",
+    "syncUpdateAppNeeded": "Update Cardea to use sync.",
+    "syncCreateHouseholdTitle": "Create a household",
+    "syncCreateHouseholdBody": "Start here if this is your household's first device.",
+    "syncCreateHouseholdClosed": "New households can't be created right now.",
+    "syncJoinOptionBody": "Another device already syncs? Scan the code it shows.",
+    "syncSignInOptionBody": "You already have a household account.",
+    "syncOwnServerTitle": "Your own server",
+    "syncOwnServerBody": "Connect to a Cardea sync server that you, or someone you trust, runs.",
+    "syncConnectBtn": "Connect",
+    "syncContinueWithServer": "Continue with this server",
+    "syncVersionsTitle": "Version",
+    "syncProtocolLabel": "Sync protocol",
+    "syncProtocolValue": "{server} (app: {app})",
+    "@syncProtocolValue": {
+        "description": "Server sync protocol version next to the one this app speaks",
+        "placeholders": {
+            "server": {
+                "type": "int"
+            },
+            "app": {
+                "type": "int"
+            }
+        }
+    },
+    "syncFeaturesTitle": "Features",
+    "syncLimitsTitle": "Limits",
+    "syncServerMaxEditsLabel": "Changes per request",
+    "syncServerMaxRequestLabel": "Request size",
+    "syncPasteInvitation": "Paste invitation link",
+    "syncIntroBody": "Everyone in your household can see and edit all cards and shopping items, including completed ones. Offline changes sync when you reopen the app or reconnect.",
     "@syncIntroBody": {
         "description": "Explains what sync does"
     },
@@ -322,7 +368,7 @@
     "@syncIntroLocal": {
         "description": "Explains what stays local"
     },
-    "syncIntroOperator": "Your data is stored on a server you choose. Whoever runs that server can read it, so pick one you trust.",
+    "syncIntroOperator": "Whoever runs the sync service can read your cards and shopping list.",
     "@syncIntroOperator": {
         "description": "Explains that the server operator can read synced data"
     },
@@ -337,10 +383,6 @@
     "syncServerAddressInvalid": "Enter a valid HTTPS address, such as sync.example.com.",
     "@syncServerAddressInvalid": {
         "description": "Error for an invalid sync server address"
-    },
-    "syncCheckServerBtn": "Check server",
-    "@syncCheckServerBtn": {
-        "description": "Button that checks the sync server"
     },
     "syncServerUnreachable": "Can't reach the server. Check the address and your connection.",
     "@syncServerUnreachable": {
@@ -570,10 +612,6 @@
     "@syncChangeEmailBtn": {
         "description": "Button to go back and change the email"
     },
-    "syncRegistrationClosed": "This server doesn't accept new accounts.",
-    "@syncRegistrationClosed": {
-        "description": "Shown when the server has registration closed"
-    },
     "syncServerLabel": "Server",
     "@syncServerLabel": {
         "description": "Label of the sync server address"
@@ -658,7 +696,7 @@
     "@syncCreateInvitationBtn": {
         "description": "Button that creates an invitation"
     },
-    "syncInvitationBody": "On the other device, open Cardea, go to Settings > Sync > Join with an invitation and scan this code. You can also send the link instead.",
+    "syncInvitationBody": "On the other device, open Cardea, go to Settings → Sync → Turn on sync → Join a household and scan this code. You can also send the link instead.",
     "@syncInvitationBody": {
         "description": "Instructions on the invitation screen"
     },
@@ -680,15 +718,15 @@
     "@syncInvitationLinkWarning": {
         "description": "Warning about sharing the invitation link"
     },
-    "syncJoinTitle": "Join with an invitation",
+    "syncJoinTitle": "Join a household",
     "@syncJoinTitle": {
         "description": "Title and button to join a household"
     },
-    "syncJoinBody": "On a device that already syncs, open Settings > Sync > Add a device. Then scan its code here or paste the link it shares.",
+    "syncJoinBody": "On a connected device, open Settings → Sync → Add a device to create an invitation.",
     "@syncJoinBody": {
         "description": "Instructions on the join screen"
     },
-    "syncScanInvitationBtn": "Scan invitation code",
+    "syncScanInvitationBtn": "Scan QR code",
     "@syncScanInvitationBtn": {
         "description": "Button that scans an invitation QR code"
     },

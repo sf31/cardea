@@ -524,10 +524,172 @@ abstract class AppLocalizations {
   /// **'Sync'**
   String get syncTitle;
 
+  /// No description provided for @syncHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync your cards and shopping list'**
+  String get syncHeadline;
+
+  /// No description provided for @syncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share loyalty cards and the shopping list with everyone in your household, on all their devices.'**
+  String get syncSubtitle;
+
+  /// No description provided for @syncLearnMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get syncLearnMore;
+
+  /// No description provided for @syncLearnMoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How sync works'**
+  String get syncLearnMoreTitle;
+
+  /// No description provided for @syncStartBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on sync'**
+  String get syncStartBtn;
+
+  /// No description provided for @syncOwnServerBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my own server'**
+  String get syncOwnServerBtn;
+
+  /// No description provided for @syncStartQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to start?'**
+  String get syncStartQuestion;
+
+  /// Shows the self-hosted server the user chose
+  ///
+  /// In en, this message translates to:
+  /// **'Server: {server}'**
+  String syncUsingServer(String server);
+
+  /// No description provided for @syncNotAvailableNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync isn\'t available right now. Check your connection and try again.'**
+  String get syncNotAvailableNow;
+
+  /// No description provided for @syncUpdateAppNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Cardea to use sync.'**
+  String get syncUpdateAppNeeded;
+
+  /// No description provided for @syncCreateHouseholdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a household'**
+  String get syncCreateHouseholdTitle;
+
+  /// No description provided for @syncCreateHouseholdBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Start here if this is your household\'s first device.'**
+  String get syncCreateHouseholdBody;
+
+  /// No description provided for @syncCreateHouseholdClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'New households can\'t be created right now.'**
+  String get syncCreateHouseholdClosed;
+
+  /// No description provided for @syncJoinOptionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Another device already syncs? Scan the code it shows.'**
+  String get syncJoinOptionBody;
+
+  /// No description provided for @syncSignInOptionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a household account.'**
+  String get syncSignInOptionBody;
+
+  /// No description provided for @syncOwnServerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own server'**
+  String get syncOwnServerTitle;
+
+  /// No description provided for @syncOwnServerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a Cardea sync server that you, or someone you trust, runs.'**
+  String get syncOwnServerBody;
+
+  /// No description provided for @syncConnectBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get syncConnectBtn;
+
+  /// No description provided for @syncContinueWithServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with this server'**
+  String get syncContinueWithServer;
+
+  /// No description provided for @syncVersionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get syncVersionsTitle;
+
+  /// No description provided for @syncProtocolLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync protocol'**
+  String get syncProtocolLabel;
+
+  /// Server sync protocol version next to the one this app speaks
+  ///
+  /// In en, this message translates to:
+  /// **'{server} (app: {app})'**
+  String syncProtocolValue(int server, int app);
+
+  /// No description provided for @syncFeaturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Features'**
+  String get syncFeaturesTitle;
+
+  /// No description provided for @syncLimitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get syncLimitsTitle;
+
+  /// No description provided for @syncServerMaxEditsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes per request'**
+  String get syncServerMaxEditsLabel;
+
+  /// No description provided for @syncServerMaxRequestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Request size'**
+  String get syncServerMaxRequestLabel;
+
+  /// No description provided for @syncPasteInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste invitation link'**
+  String get syncPasteInvitation;
+
   /// Explains what sync does
   ///
   /// In en, this message translates to:
-  /// **'Sync is optional and Cardea keeps working offline without it. When you turn it on, your cards and shopping list are shared with every device signed in to your household account.'**
+  /// **'Everyone in your household can see and edit all cards and shopping items, including completed ones. Offline changes sync when you reopen the app or reconnect.'**
   String get syncIntroBody;
 
   /// Explains what stays local
@@ -539,7 +701,7 @@ abstract class AppLocalizations {
   /// Explains that the server operator can read synced data
   ///
   /// In en, this message translates to:
-  /// **'Your data is stored on a server you choose. Whoever runs that server can read it, so pick one you trust.'**
+  /// **'Whoever runs the sync service can read your cards and shopping list.'**
   String get syncIntroOperator;
 
   /// Label of the sync server address field
@@ -559,12 +721,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a valid HTTPS address, such as sync.example.com.'**
   String get syncServerAddressInvalid;
-
-  /// Button that checks the sync server
-  ///
-  /// In en, this message translates to:
-  /// **'Check server'**
-  String get syncCheckServerBtn;
 
   /// Error when the sync server cannot be reached
   ///
@@ -872,12 +1028,6 @@ abstract class AppLocalizations {
   /// **'Use a different email'**
   String get syncChangeEmailBtn;
 
-  /// Shown when the server has registration closed
-  ///
-  /// In en, this message translates to:
-  /// **'This server doesn\'t accept new accounts.'**
-  String get syncRegistrationClosed;
-
   /// Label of the sync server address
   ///
   /// In en, this message translates to:
@@ -989,7 +1139,7 @@ abstract class AppLocalizations {
   /// Instructions on the invitation screen
   ///
   /// In en, this message translates to:
-  /// **'On the other device, open Cardea, go to Settings > Sync > Join with an invitation and scan this code. You can also send the link instead.'**
+  /// **'On the other device, open Cardea, go to Settings → Sync → Turn on sync → Join a household and scan this code. You can also send the link instead.'**
   String get syncInvitationBody;
 
   /// Invitation expiry
@@ -1013,19 +1163,19 @@ abstract class AppLocalizations {
   /// Title and button to join a household
   ///
   /// In en, this message translates to:
-  /// **'Join with an invitation'**
+  /// **'Join a household'**
   String get syncJoinTitle;
 
   /// Instructions on the join screen
   ///
   /// In en, this message translates to:
-  /// **'On a device that already syncs, open Settings > Sync > Add a device. Then scan its code here or paste the link it shares.'**
+  /// **'On a connected device, open Settings → Sync → Add a device to create an invitation.'**
   String get syncJoinBody;
 
   /// Button that scans an invitation QR code
   ///
   /// In en, this message translates to:
-  /// **'Scan invitation code'**
+  /// **'Scan QR code'**
   String get syncScanInvitationBtn;
 
   /// Label of the invitation link field

@@ -221,16 +221,28 @@ void main() {
     final api = FakeSyncApi();
     final account = await loadedAccount(api);
     await pumpApp(tester, account, const SyncPage());
-    await openFromSyncPage(
-      tester,
-      SyncJoinConfirmPage(
-        invitation: Invitation(serverUrl: serverUrl, code: 'M4X7KQ2P'),
-      ),
-    );
+    await tester.tap(find.text('Turn on sync'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Join a household'));
+    await tester.pumpAndSettle();
+    expect(find.text('Scan QR code'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.text('Paste invitation link'));
+    await tester.pumpAndSettle();
+    final link = Invitation(serverUrl: serverUrl, code: 'M4X7KQ2P').toUri();
+    await tester.enterText(find.byType(TextField), link.toString());
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
 
-    expect(find.text('Join the household on sync.example.com?'), findsOne);
-    expect(find.textContaining('Whoever runs that server'), findsOneWidget);
-    expect(api.calls, ['getInfo']);
+    expect(
+      find.text('Join the household on https://sync.example.com?'),
+      findsOne,
+    );
+    expect(
+      find.textContaining('Whoever runs the sync service'),
+      findsOneWidget,
+    );
+    expect(api.calls, ['getInfo', 'getInfo']);
 
     await enter(tester, 'Device name', 'Kitchen tablet');
     await tester.tap(find.widgetWithText(FilledButton, 'Join'));
@@ -242,6 +254,37 @@ void main() {
     expect(account.takeRegistration(), isFalse);
     expect(find.text('This device is now connected.'), findsOneWidget);
     expect(find.text('Sign out'), findsOneWidget);
+  });
+
+  testWidgets('only the official invitation uses the Cardea name', (
+    tester,
+  ) async {
+    final account = await loadedAccount(FakeSyncApi());
+    final destination = parseServerUrl('cardea-api.fede.im/v1');
+    await pumpApp(
+      tester,
+      account,
+      SyncJoinConfirmPage(
+        invitation: Invitation(serverUrl: destination, code: 'M4X7KQ2P'),
+      ),
+    );
+    expect(find.text('Join the household on Cardea?'), findsOneWidget);
+    expect(find.textContaining('cardea-api.fede.im'), findsNothing);
+    await pumpApp(
+      tester,
+      account,
+      SyncJoinConfirmPage(
+        key: UniqueKey(),
+        invitation: Invitation(
+          serverUrl: destination.resolve('/other'),
+          code: 'M4X7KQ2P',
+        ),
+      ),
+    );
+    expect(
+      find.textContaining('https://cardea-api.fede.im/other'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('does not join a second household', (tester) async {
