@@ -6,7 +6,7 @@ as production data: schema changes must be backward-compatible and migrated.
 ## Current Production Schema
 
 - Database file: `myapp.db`
-- SQLite version: `2`
+- SQLite version: `3`
 - Owner: `DatabaseService`
 - Source: `lib/data/services/database.service.dart`
 
@@ -24,6 +24,11 @@ as production data: schema changes must be backward-compatible and migrated.
 
 Schema `v2` adds the nullable `barcode_format` column to `loyalty_cards`.
 Existing cards remain readable and default to Code 128 when the value is null.
+
+### Version 2 to 3
+
+Schema `v3` adds the empty sync tables below. Existing cards and shopping items
+are unchanged. The tables stay empty until a device joins a household.
 
 ## Schema Change Checklist
 
@@ -90,11 +95,38 @@ Model mapping: `ShoppingItem`
 | `updated_at` | `updatedAt` | `DateTime` | Milliseconds since epoch; defaults to now when missing. |
 | `completed_at` | `completedAt` | `DateTime?` | `NULL` means item is not completed. |
 
+## Sync tables
+
+Created by schema `v3`. Owner: `SyncStore` in
+`lib/data/sync/sync_store.dart`. See the cardea-sync contract, section 10.
+
+```sql
+CREATE TABLE sync_state (id INTEGER PRIMARY KEY CHECK (id = 1), revision INTEGER NOT NULL)
+CREATE TABLE sync_base (entity TEXT NOT NULL, id TEXT NOT NULL, fields TEXT NOT NULL, PRIMARY KEY (entity, id))
+CREATE TABLE sync_edits (seq INTEGER PRIMARY KEY AUTOINCREMENT, edit_id TEXT NOT NULL UNIQUE, entity TEXT NOT NULL, entity_id TEXT NOT NULL, fields TEXT, status TEXT NOT NULL, ack_revision INTEGER, error_code TEXT)
+CREATE INDEX sync_edits_entity ON sync_edits (entity, entity_id)
+```
+
+| Table | Purpose |
+| --- | --- |
+| `sync_state` | One row with the installed household revision. No row: sync is off and local changes are not queued. |
+| `sync_base` | The installed household data: `entity` is `card` or `item`, `fields` the synced fields as JSON (barcode formats as Cardea identifiers such as `ean13`). |
+| `sync_edits` | Local edits in order. `fields` holds the JSON fields to set, `NULL` for a deletion. `status` is `pending`, `acked` (with `ack_revision`) or `refused` (with `error_code`). |
+
+`loyalty_cards` and `shopping_items` always show `sync_base` with
+`sync_edits` applied in order. Card `usage_count` and `updated_at` stay local
+and are never synced. Leaving the household empties the sync tables and keeps
+the displayed data.
+
 ## Repository Behavior
 
 - `GenericRepository.create` uses `ConflictAlgorithm.replace`.
 - `GenericRepository.create` and `GenericRepository.update` stamp `updated_at`
   with the current time before writing.
 - `GenericRepository.setAll` clears the full table, then inserts each entity.
+- While sync is on, `create`, `update`, `delete` and `setAll` queue an edit in
+  the same transaction as the change: all fields for a creation, only changed
+  synced fields for an update (none for a usage count change), a deletion
+  otherwise.
 - Import restore runs selected `setAll` operations through one SQLite
   transaction before refreshing the viewmodels.

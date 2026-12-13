@@ -9,6 +9,7 @@ import 'data/services/database.service.dart';
 import 'data/services/shared_prefs.service.dart';
 import 'data/sync/invitation.dart';
 import 'data/sync/sync_session.dart';
+import 'data/sync/sync_store.dart';
 import 'l10n/app_localizations.dart';
 import 'ui/loyalty-card/loyalty_card.viewmodel.dart';
 import 'ui/shopping-list/shopping_item.viewmodel.dart';
@@ -23,8 +24,16 @@ Future<void> main() async {
   await DatabaseService().init();
   final db = DatabaseService().database;
   final sharedPrefsService = SharedPreferencesService();
-  final loyaltyCardRepository = LoyaltyCardRepository(sharedPrefsService, db);
-  final shoppingItemRepository = ShoppingItemRepository(db: db);
+  final syncStore = SyncStore(db);
+  final loyaltyCardRepository = LoyaltyCardRepository(
+    sharedPrefsService,
+    db,
+    sync: syncStore,
+  );
+  final shoppingItemRepository = ShoppingItemRepository(
+    db: db,
+    sync: syncStore,
+  );
 
   runApp(
     MultiProvider(
