@@ -6,6 +6,20 @@ Cardea is a simple mobile app for storing loyalty cards and managing your grocer
 No account required, no data collection, tracking, or analytics — just a straightforward tool to
 help you stay organized while keeping all your data on your device.
 
+## Household sync (optional)
+
+Cardea works without any account. If you want, a household can keep the same
+loyalty cards and shopping list on several phones through a
+[cardea-sync](https://github.com/sf31/cardea-sync) server that you or someone
+you trust runs:
+
+- In **Settings → Sync**, enter the server's address, then create a household
+  account or sign in. Add more phones with an invitation QR code or link.
+- Changes are saved on the phone first and sync while the app is open.
+- Signing out or deleting the account keeps your data on the phone.
+- Synced data is not end-to-end encrypted: whoever runs the server can read
+  the synced cards and shopping list.
+
 ## Installation
 
 Download from Google Play Store

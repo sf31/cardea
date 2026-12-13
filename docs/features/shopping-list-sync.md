@@ -1,7 +1,8 @@
 # Shopping lists and sync
 
-Status: design discussion; no implementation authorized or started.
-Last discussed: 2026-10-02. The user is considering hosting options.
+Status: superseded by [Household sync](household-sync.md), which syncs all
+cards and the shopping list through one household account. Kept as the record
+of the earlier per-list sharing design; nothing below was implemented.
 
 ## Goal and boundaries
 
