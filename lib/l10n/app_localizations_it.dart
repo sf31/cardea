@@ -594,24 +594,66 @@ class AppLocalizationsIt extends AppLocalizations {
       'La sincronizzazione richiede la tua attenzione';
 
   @override
+  String get syncStatusSyncing => 'Sincronizzazione in corso…';
+
+  @override
+  String get syncUndoDeletionBody =>
+      'Annulla l’eliminazione e ripristina l’ultima copia della famiglia salvata su questo dispositivo.';
+
+  @override
+  String get syncRestoreBody =>
+      'Perderai le modifiche non sincronizzate. Vedrai l’ultima copia della famiglia salvata su questo dispositivo.';
+
+  @override
+  String get syncDismissBody =>
+      'Questa voce è già assente da entrambe le copie. Rimuovere l’eliminazione non sincronizzata?';
+
+  @override
+  String get syncDeleteLocalBody =>
+      'Su questo dispositivo non è disponibile una copia della famiglia. Potresti eliminare definitivamente l’unica copia.';
+
+  @override
+  String get syncRefusedChanged =>
+      'Questa voce è cambiata. Controllala di nuovo.';
+
+  @override
+  String get syncDismissBtn => 'Chiudi';
+
+  @override
+  String get syncDeleteLocalBtn => 'Elimina copia locale';
+
+  @override
+  String get syncRefusedDeletion =>
+      'Eliminazione non riuscita. Riprova per eliminare la voce per tutti o ripristinala qui.';
+
+  @override
+  String get syncRetryDeletion => 'Riprova a eliminare';
+
+  @override
+  String get syncRefusedRemoved =>
+      'La famiglia ha eliminato questa voce. Le modifiche restano qui. Per condividerla di nuovo, aggiungi una nuova voce.';
+
+  @override
   String get syncRefusedTitle => 'Modifiche non sincronizzate';
 
   @override
   String get syncRefusedBody =>
-      'La famiglia non ha accettato queste modifiche. Sono ancora su questo dispositivo.';
+      'Queste modifiche sono salvate solo su questo dispositivo.';
 
   @override
   String get syncRefusedLimit =>
-      'La famiglia ha raggiunto il limite di carte e articoli.';
+      'La famiglia ha raggiunto il limite. Elimina una carta o un articolo non necessario e riprova.';
 
   @override
-  String get syncRefusedTooLarge => 'Troppo grande per essere sincronizzato.';
+  String get syncRefusedTooLarge =>
+      'Questa voce è troppo grande. Accorciala e riprova.';
 
   @override
-  String get syncRefusedInvalid => 'Il server non ha accettato questi dati.';
+  String get syncRefusedInvalid =>
+      'Il server ha rifiutato questa voce. Controlla i dati e riprova.';
 
   @override
-  String get syncDiscardBtn => 'Usa la versione della famiglia';
+  String get syncDiscardBtn => 'Ripristina versione della famiglia';
 
   @override
   String get syncDeletedEntry => 'Elemento eliminato';

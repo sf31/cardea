@@ -90,10 +90,17 @@ if written offline earlier. Deleting an entry wins over later edits to its ID.
 - Show **Up to date** only after catch-up and acknowledgement, with no pending
   or refused work. It says nothing about whether another phone has opened
   the app. Show a compact warning when offline or when action is needed.
-- Keep refused changes visible with a reason. Allow correction or retry
-  without blocking unrelated work. If the household has a copy, explain
-  what reverting loses. If it has none, say **Delete local copy** and
-  require confirmation. Never imply that a replacement exists.
+- Show refused changes and their reasons even after an offline restart.
+  Keep later corrections with them while unrelated work continues to sync.
+  Retry a creation with all fields, an edit with only the changed fields,
+  or a deletion for the whole household. Offline retries wait for reconnection.
+- Confirm before discarding local work. **Restore household version** undoes
+  a refused edit or deletion using the last household copy saved here.
+  Without a household copy, **Delete local copy** warns that the only copy
+  may be lost. If either version changes during confirmation, ask again.
+- If another phone deletes an entry with a refused edit, keep the local copy
+  available. Sharing it again requires adding a new entry because deleted IDs
+  cannot be reused.
 - Explain that card deletion and clearing completed items affect the whole
   household. Follow the [destructive action rules](../requirements.md#preventing-accidental-loss).
 - If delivery was uncertain beyond the server's retry window, compare with
@@ -122,9 +129,8 @@ new household.
   and verifies local data in the same transaction as the changes. V1 cannot
   prevent a concurrent household edit between that check and upload.
   Duplicate consolidation counts still need work.
-- The current status can say **Up to date** with refused work. Discarding
-  a refused creation can remove the only copy without confirmation. Shared
-  deletion warnings, completed-item selection and sign-out warnings need work.
+- Shared deletion warnings, completed-item selection and sign-out warnings
+  need work.
 - V1 can replay late retries and install older snapshots after server restore.
   At the device limit, a household without accessible devices or email
   recovery can be locked out. See `cardea-sync/docs/plan.md`.

@@ -214,7 +214,19 @@ class FakeSyncEngine extends ChangeNotifier implements SyncEngine {
   @override
   SyncStatus status = SyncStatus.upToDate;
   @override
-  List<(SyncEntity, String, String?)> refused = const [];
+  List<RefusedChange> refused = const [];
+  final resolutions = <(RefusedChange, bool)>[];
+  bool resolutionSucceeds = true;
+
+  @override
+  Future<bool> resolveRefused(
+    RefusedChange change, {
+    required bool retry,
+  }) async {
+    resolutions.add((change, retry));
+    return resolutionSucceeds;
+  }
+
   @override
   Set<SyncEntity> needsChoice = const {};
 

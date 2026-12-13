@@ -17,6 +17,8 @@ enum SyncStatus {
   off,
   connecting,
   upToDate,
+  syncing,
+  refused,
 
   /// Connection lost: changes are kept and sent after reconnecting.
   offline,
@@ -63,10 +65,17 @@ class SyncEngine with ChangeNotifier {
   final Duration uploadDelay;
   AppLifecycleListener? _lifecycle;
 
-  SyncStatus status = SyncStatus.off;
+  SyncStatus _connection = SyncStatus.off;
+  bool _outstanding = false;
+
+  SyncStatus get status {
+    if (_connection != SyncStatus.upToDate) return _connection;
+    if (refused.isNotEmpty) return SyncStatus.refused;
+    return _outstanding ? SyncStatus.syncing : SyncStatus.upToDate;
+  }
 
   /// Local changes the household refused, kept on this device.
-  List<(SyncEntity, String, String?)> refused = const [];
+  List<RefusedChange> refused = const [];
 
   /// Collections where first sync needs the user's choice.
   Set<SyncEntity> needsChoice = const {};
@@ -93,6 +102,7 @@ class SyncEngine with ChangeNotifier {
     if (account.session == null) {
       _stop();
       refused = const [];
+      _outstanding = false;
       needsChoice = const {};
       _setStatus(SyncStatus.off);
     } else {
@@ -132,9 +142,11 @@ class SyncEngine with ChangeNotifier {
   }
 
   void _setStatus(SyncStatus value) {
-    if (status == value) return;
-    status = value;
+    if (_connection == value) return;
+    _connection = value;
     notifyListeners();
+    // An edit may have arrived after the upload, during snapshot download.
+    if (_canUpload && _outstanding) _uploadNow();
   }
 
   /// Connects, syncs fully and follows live changes until the connection
@@ -150,6 +162,11 @@ class SyncEngine with ChangeNotifier {
         _setStatus(SyncStatus.connecting);
 
         try {
+          if (attempt == 0) {
+            // Refusals must be accessible even on an offline cold start.
+            await _refreshWork();
+            if (generation != _generation) return;
+          }
           final api = account.apiFor(session.serverUrl);
           try {
             _info = await api.getInfo();
@@ -246,6 +263,7 @@ class SyncEngine with ChangeNotifier {
           event = SyncChangeEvent.fromJson(message);
         } on FormatException {
           await _resync();
+          await _refreshWork();
           return;
         }
         if (await store.applyChangeEvent(event)) {
@@ -253,6 +271,7 @@ class SyncEngine with ChangeNotifier {
         } else {
           await _resync();
         }
+        if (refused.isNotEmpty || _outstanding) await _refreshWork();
       }).catchError((Object _) => _dropConnection()),
     );
   }
@@ -281,8 +300,8 @@ class SyncEngine with ChangeNotifier {
       onDataChanged();
       if (linked && account.session == session) {
         needsChoice = await store.pendingImports();
-        await _refreshRefused();
-        if (status == SyncStatus.upToDate || status == SyncStatus.needsChoice) {
+        await _refreshWork();
+        if (_canUpload) {
           _setStatus(SyncStatus.needsChoice);
         }
       }
@@ -305,7 +324,7 @@ class SyncEngine with ChangeNotifier {
       await _upload();
     }
     await _resync();
-    await _refreshRefused();
+    await _refreshWork();
     needsChoice = imports;
     _setStatus(imports.isEmpty ? SyncStatus.upToDate : SyncStatus.needsChoice);
   }
@@ -391,7 +410,7 @@ class SyncEngine with ChangeNotifier {
       try {
         await _upload();
         await _resync();
-        await _refreshRefused();
+        await _refreshWork();
         _setStatus(SyncStatus.upToDate);
       } catch (_) {
         // Saved and queued: the next connection finishes the upload.
@@ -452,31 +471,50 @@ class SyncEngine with ChangeNotifier {
         }
         await store.applyResults(results);
         onDataChanged();
+        if (results.results.any((r) => r.status == EditStatus.rejected)) {
+          // Dependent edits may have moved out of the automatic queue.
+          await _refreshWork();
+          break;
+        }
       }
     }
   }
 
-  Future<void> _refreshRefused() async {
-    refused = await store.refusedWork();
+  Future<void> _refreshWork() async {
+    final generation = _generation;
+    final changes = await store.refusedWork();
+    final outstanding = changes.isNotEmpty || await store.hasOutstandingEdits();
+    if (generation != _generation || account.session == null) return;
+    refused = changes;
+    _outstanding = outstanding;
     notifyListeners();
   }
 
   void _localChange() {
-    if (!_canUpload) return;
+    _outstanding = true;
+    notifyListeners();
+    if (!_canUpload) {
+      if (refused.isNotEmpty) unawaited(_serial(_refreshWork));
+      return;
+    }
     _uploadTimer?.cancel();
     _uploadTimer = Timer(uploadDelay, _uploadNow);
   }
 
   // Collections outside a pending import continue to sync normally.
   bool get _canUpload =>
-      status == SyncStatus.upToDate || status == SyncStatus.needsChoice;
+      _connection == SyncStatus.upToDate ||
+      _connection == SyncStatus.needsChoice;
 
   void _uploadNow() {
     if (!_canUpload) return;
     unawaited(
       _serial(() async {
-        await _upload();
-        await _refreshRefused();
+        try {
+          await _upload();
+        } finally {
+          await _refreshWork();
+        }
       }).catchError((Object error) {
         // Rate limited or a connection problem: try again later.
         final seconds = error is SyncApiException ? error.retryAfter ?? 15 : 15;
@@ -486,17 +524,15 @@ class SyncEngine with ChangeNotifier {
     );
   }
 
-  /// Sends refused work again as a new edit.
-  Future<void> retryRefused(SyncEntity entity, String id) async {
-    await store.retryRefused(entity, id);
-    await _refreshRefused();
-    _uploadNow();
-  }
-
-  /// Drops refused work and shows the household's version.
-  Future<void> discardRefused(SyncEntity entity, String id) async {
-    await store.discardRefused(entity, id);
-    onDataChanged();
-    await _refreshRefused();
+  /// Serialize user decisions with incoming changes and in-flight uploads.
+  /// A retry while offline stays in the queue until the next connection.
+  Future<bool> resolveRefused(RefusedChange change, {required bool retry}) {
+    return _serial(() async {
+      final resolved = await store.resolveRefused(change, retry: retry);
+      if (resolved) onDataChanged();
+      await _refreshWork();
+      if (retry && resolved) _uploadNow();
+      return resolved;
+    });
   }
 }

@@ -149,6 +149,33 @@ int _readRevision(Object? value) {
   throw const FormatException('Invalid revision.');
 }
 
+/// A refused edit and subsequent corrections to the same entry. The
+/// last edit ID and installed household copy identify what was reviewed.
+class RefusedChange {
+  const RefusedChange({
+    required this.entity,
+    required this.id,
+    required this.editId,
+    required this.code,
+    required this.fields,
+    required this.household,
+  });
+
+  final SyncEntity entity;
+  final String id;
+  final String editId;
+  final String? code;
+  final EntityFields? fields;
+  final EntityFields? household;
+
+  static const householdDeleted = 'household_deleted';
+
+  bool get isDeletion => fields == null;
+  bool get canRetry =>
+      household != null || (!isDeletion && code != householdDeleted);
+  String? get name => (fields?['name'] ?? household?['name']) as String?;
+}
+
 /// A local change waiting for, or refused by, the server.
 class QueuedEdit {
   final String editId;
@@ -244,6 +271,7 @@ EditBatches batchEdits(
   final tooLarge = <QueuedEdit>[];
   var current = <QueuedEdit>[];
   var currentBytes = envelopeBytes;
+  final entities = <(SyncEntity, String)>{};
 
   for (final edit in edits) {
     final bytes = utf8.encode(jsonEncode(edit.toJson())).length;
@@ -252,12 +280,19 @@ EditBatches batchEdits(
       continue;
     }
     final added = bytes + (current.isEmpty ? 0 : 1);
-    if (current.length == maxEdits || currentBytes + added > maxBytes) {
+    // Wait for the first answer before sending a dependent edit. A
+    // rejection must keep later corrections out of the automatic queue.
+    final key = (edit.entity, edit.entityId);
+    if (current.length == maxEdits ||
+        currentBytes + added > maxBytes ||
+        entities.contains(key)) {
       batches.add(current);
       current = [];
       currentBytes = envelopeBytes;
+      entities.clear();
     }
     currentBytes += bytes + (current.isEmpty ? 0 : 1);
+    entities.add(key);
     current.add(edit);
   }
   if (current.isNotEmpty) batches.add(current);

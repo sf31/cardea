@@ -1130,6 +1130,72 @@ abstract class AppLocalizations {
   /// **'Sync needs your attention'**
   String get syncStripAttention;
 
+  /// No description provided for @syncStatusSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncStatusSyncing;
+
+  /// No description provided for @syncUndoDeletionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the deletion and restore the last household copy saved on this device.'**
+  String get syncUndoDeletionBody;
+
+  /// No description provided for @syncRestoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll lose your unsynced changes. This device will show the last household copy saved here.'**
+  String get syncRestoreBody;
+
+  /// No description provided for @syncDismissBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is already missing from both copies. Clear the unsynced deletion?'**
+  String get syncDismissBody;
+
+  /// No description provided for @syncDeleteLocalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No household copy is available on this device. You may permanently delete the only copy.'**
+  String get syncDeleteLocalBody;
+
+  /// No description provided for @syncRefusedChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry changed. Review it again.'**
+  String get syncRefusedChanged;
+
+  /// No description provided for @syncDismissBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get syncDismissBtn;
+
+  /// No description provided for @syncDeleteLocalBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete local copy'**
+  String get syncDeleteLocalBtn;
+
+  /// No description provided for @syncRefusedDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'The deletion failed. Retry to delete it for everyone, or restore it here.'**
+  String get syncRefusedDeletion;
+
+  /// No description provided for @syncRetryDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry deletion'**
+  String get syncRetryDeletion;
+
+  /// No description provided for @syncRefusedRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The household deleted this entry. Its changes are kept here. To share it again, add a new entry.'**
+  String get syncRefusedRemoved;
+
   /// Title of the refused changes list
   ///
   /// In en, this message translates to:
@@ -1139,31 +1205,31 @@ abstract class AppLocalizations {
   /// Explains refused changes
   ///
   /// In en, this message translates to:
-  /// **'The household didn\'t accept these changes. They are still on this device.'**
+  /// **'These changes are saved on this device only.'**
   String get syncRefusedBody;
 
   /// Refusal reason: storage limit
   ///
   /// In en, this message translates to:
-  /// **'The household has reached its limit of cards and items.'**
+  /// **'The household is full. Remove an unneeded card or item, then retry.'**
   String get syncRefusedLimit;
 
   /// Refusal reason: too large
   ///
   /// In en, this message translates to:
-  /// **'Too large to sync.'**
+  /// **'This entry is too large. Shorten it and retry.'**
   String get syncRefusedTooLarge;
 
   /// Refusal reason: invalid data
   ///
   /// In en, this message translates to:
-  /// **'The server didn\'t accept this data.'**
+  /// **'The server rejected this entry. Check its details and retry.'**
   String get syncRefusedInvalid;
 
   /// Button that discards a refused change
   ///
   /// In en, this message translates to:
-  /// **'Use household version'**
+  /// **'Restore household version'**
   String get syncDiscardBtn;
 
   /// Name shown for a refused deletion

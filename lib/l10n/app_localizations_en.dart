@@ -587,24 +587,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncStripAttention => 'Sync needs your attention';
 
   @override
+  String get syncStatusSyncing => 'Syncing…';
+
+  @override
+  String get syncUndoDeletionBody =>
+      'Cancel the deletion and restore the last household copy saved on this device.';
+
+  @override
+  String get syncRestoreBody =>
+      'You’ll lose your unsynced changes. This device will show the last household copy saved here.';
+
+  @override
+  String get syncDismissBody =>
+      'This entry is already missing from both copies. Clear the unsynced deletion?';
+
+  @override
+  String get syncDeleteLocalBody =>
+      'No household copy is available on this device. You may permanently delete the only copy.';
+
+  @override
+  String get syncRefusedChanged => 'This entry changed. Review it again.';
+
+  @override
+  String get syncDismissBtn => 'Dismiss';
+
+  @override
+  String get syncDeleteLocalBtn => 'Delete local copy';
+
+  @override
+  String get syncRefusedDeletion =>
+      'The deletion failed. Retry to delete it for everyone, or restore it here.';
+
+  @override
+  String get syncRetryDeletion => 'Retry deletion';
+
+  @override
+  String get syncRefusedRemoved =>
+      'The household deleted this entry. Its changes are kept here. To share it again, add a new entry.';
+
+  @override
   String get syncRefusedTitle => 'Changes not synced';
 
   @override
-  String get syncRefusedBody =>
-      'The household didn\'t accept these changes. They are still on this device.';
+  String get syncRefusedBody => 'These changes are saved on this device only.';
 
   @override
   String get syncRefusedLimit =>
-      'The household has reached its limit of cards and items.';
+      'The household is full. Remove an unneeded card or item, then retry.';
 
   @override
-  String get syncRefusedTooLarge => 'Too large to sync.';
+  String get syncRefusedTooLarge =>
+      'This entry is too large. Shorten it and retry.';
 
   @override
-  String get syncRefusedInvalid => 'The server didn\'t accept this data.';
+  String get syncRefusedInvalid =>
+      'The server rejected this entry. Check its details and retry.';
 
   @override
-  String get syncDiscardBtn => 'Use household version';
+  String get syncDiscardBtn => 'Restore household version';
 
   @override
   String get syncDeletedEntry => 'Deleted entry';

@@ -157,21 +157,37 @@ class SyncStore {
     return rows.map(_readEdit).toList();
   }
 
-  /// Entities with refused local work, and why the server refused it.
-  Future<List<(SyncEntity, String, String?)>> refusedWork() async {
+  Future<bool> hasOutstandingEdits() async =>
+      (await db.query('sync_edits', columns: ['seq'], limit: 1)).isNotEmpty;
+
+  /// Include the last installed household copy even when the local entry
+  /// was deleted. Combine only the fields the user actually changed.
+  Future<List<RefusedChange>> refusedWork() async {
     final rows = await db.rawQuery(
-      'SELECT entity, entity_id, MIN(error_code) AS error_code '
-      'FROM sync_edits WHERE status = ? GROUP BY entity, entity_id',
+      'SELECT e.*, b.fields AS household FROM sync_edits e '
+      'LEFT JOIN sync_base b ON e.entity = b.entity AND e.entity_id = b.id '
+      'WHERE e.status = ? ORDER BY e.seq',
       [_refused],
     );
-    return [
-      for (final row in rows)
-        (
-          SyncEntity.fromName(row['entity']),
-          row['entity_id'] as String,
-          row['error_code'] as String?,
-        ),
-    ];
+    final changes = <_Key, RefusedChange>{};
+    for (final row in rows) {
+      final edit = _readEdit(row);
+      final key = (edit.entity, edit.entityId);
+      final previous = changes[key];
+      final raw = row['household'] as String?;
+      changes[key] = RefusedChange(
+        entity: edit.entity,
+        id: edit.entityId,
+        editId: edit.editId,
+        code: previous?.code ?? row['error_code'] as String?,
+        fields:
+            edit.fields == null
+                ? null
+                : {...?previous?.fields, ...edit.fields!},
+        household: raw == null ? null : jsonDecode(raw) as EntityFields,
+      );
+    }
+    return changes.values.toList();
   }
 
   /// Refuses edits that cannot be sent, such as ones too large for any
@@ -362,6 +378,10 @@ class SyncStore {
   Future<void> _install(Transaction txn, SyncSnapshot snapshot) async {
     final imports = await pendingImports(txn);
     final previous = await installedRevision(txn);
+    await _keepRefusedCopies(
+      txn,
+      (key) => !snapshot.of(key.$1).containsKey(key.$2),
+    );
     await txn.delete('sync_base');
     for (final entity in SyncEntity.values) {
       for (final MapEntry(key: id, value: fields)
@@ -432,6 +452,12 @@ class SyncStore {
       if (event.revision <= installed) return true;
       if (event.revision != installed + 1) return false;
 
+      final removed = {
+        for (final change in event.changes)
+          if (change.fields == null) (change.entity, change.id),
+      };
+      if (removed.isNotEmpty) await _keepRefusedCopies(txn, removed.contains);
+
       final keys = <_Key>{};
       for (final change in event.changes) {
         final key = (change.entity, change.id);
@@ -458,29 +484,63 @@ class SyncStore {
     });
   }
 
-  /// Sends refused work again as one new edit holding all its current
-  /// fields, or its deletion.
-  Future<void> retryRefused(SyncEntity entity, String id) {
-    return db.transaction((txn) async {
-      final key = (entity, id.toLowerCase());
-      final current = await _overlaid(txn, key);
+  /// Before a household deletion removes the base of a refused edit,
+  /// preserve the complete local copy. The deleted ID cannot be reused.
+  Future<void> _keepRefusedCopies(
+    Transaction txn,
+    bool Function(_Key) removed,
+  ) async {
+    final rows = await txn.rawQuery(
+      'SELECT DISTINCT e.entity, e.entity_id FROM sync_edits e '
+      'JOIN sync_base b ON e.entity = b.entity AND e.entity_id = b.id '
+      'WHERE e.status = ?',
+      [_refused],
+    );
+    for (final row in rows) {
+      final key = (
+        SyncEntity.fromName(row['entity']),
+        row['entity_id'] as String,
+      );
+      if (!removed(key)) continue;
+      final local = await _overlaid(txn, key);
+      if (local == null) continue;
       await _deleteRefused(txn, key);
-      final base = await _baseFields(txn, key);
-      if (current != null) {
-        await _insertEdit(txn, entity, key.$2, current, status: _pending);
-      } else if (base != null) {
-        await _insertEdit(txn, entity, key.$2, null, status: _pending);
-      }
-      await _recompute(txn, key);
-    });
+      await _insertEdit(
+        txn,
+        key.$1,
+        key.$2,
+        local,
+        status: _refused,
+        errorCode: RefusedChange.householdDeleted,
+      );
+    }
   }
 
-  /// Drops refused work and shows the household's version again.
-  Future<void> discardRefused(SyncEntity entity, String id) {
+  /// Recheck both versions inside the write transaction. An old dialog
+  /// must never discard a newer correction or silently change its action.
+  Future<bool> resolveRefused(RefusedChange change, {required bool retry}) {
     return db.transaction((txn) async {
-      final key = (entity, id.toLowerCase());
+      final key = (change.entity, change.id);
+      final latest = await txn.query(
+        'sync_edits',
+        columns: ['edit_id'],
+        where: 'entity = ? AND entity_id = ? AND status = ?',
+        whereArgs: [key.$1.name, key.$2, _refused],
+        orderBy: 'seq DESC',
+        limit: 1,
+      );
+      if ((retry && !change.canRetry) ||
+          latest.isEmpty ||
+          latest.single['edit_id'] != change.editId ||
+          !mapEquals(await _baseFields(txn, key), change.household)) {
+        return false;
+      }
       await _deleteRefused(txn, key);
+      if (retry) {
+        await _insertEdit(txn, key.$1, key.$2, change.fields, status: _pending);
+      }
       await _recompute(txn, key);
+      return true;
     });
   }
 

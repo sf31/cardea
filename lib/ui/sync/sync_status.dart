@@ -1,7 +1,6 @@
 import 'package:cardea/data/sync/sync_models.dart';
 import 'package:cardea/l10n/app_localizations.dart';
-import 'package:cardea/ui/loyalty-card/loyalty_card.viewmodel.dart';
-import 'package:cardea/ui/shopping-list/shopping_item.viewmodel.dart';
+import 'package:cardea/ui/shared/feedback.dart';
 import 'package:cardea/ui/sync/sync_account.viewmodel.dart';
 import 'package:cardea/ui/sync/sync_engine.dart';
 import 'package:cardea/ui/sync/sync_page.dart';
@@ -13,6 +12,8 @@ String syncStatusText(AppLocalizations l10n, SyncStatus status) =>
       SyncStatus.off => l10n.syncStatusPaused,
       SyncStatus.connecting => l10n.syncStatusConnecting,
       SyncStatus.upToDate => l10n.syncStatusUpToDate,
+      SyncStatus.syncing => l10n.syncStatusSyncing,
+      SyncStatus.refused => l10n.syncStripRefused,
       SyncStatus.offline => l10n.syncStatusOffline,
       SyncStatus.needsChoice => l10n.syncStatusNeedsChoice,
       SyncStatus.incompatible => l10n.syncServerIncompatible,
@@ -20,7 +21,10 @@ String syncStatusText(AppLocalizations l10n, SyncStatus status) =>
 
 IconData syncStatusIcon(SyncStatus status) => switch (status) {
   SyncStatus.upToDate => Icons.cloud_done_outlined,
-  SyncStatus.connecting || SyncStatus.off => Icons.cloud_sync_outlined,
+  SyncStatus.refused => Icons.sync_problem,
+  SyncStatus.connecting ||
+  SyncStatus.syncing ||
+  SyncStatus.off => Icons.cloud_sync_outlined,
   SyncStatus.offline => Icons.cloud_off_outlined,
   SyncStatus.needsChoice || SyncStatus.incompatible => Icons.error_outline,
 };
@@ -59,10 +63,7 @@ class SyncStatusStrip extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                engine.refused.isNotEmpty &&
-                        engine.status == SyncStatus.upToDate
-                    ? Icons.sync_problem
-                    : syncStatusIcon(engine.status),
+                syncStatusIcon(engine.status),
                 size: 18,
                 color: colors.onSecondaryContainer,
               ),
@@ -86,30 +87,56 @@ class SyncRefusedList extends StatelessWidget {
   const SyncRefusedList({super.key});
 
   String _reason(AppLocalizations l10n, String? code) => switch (code) {
+    RefusedChange.householdDeleted => l10n.syncRefusedRemoved,
     'storage_limit_reached' => l10n.syncRefusedLimit,
     'payload_too_large' => l10n.syncRefusedTooLarge,
     _ => l10n.syncRefusedInvalid,
   };
 
+  Future<void> _resolve(
+    BuildContext context,
+    RefusedChange change, {
+    required bool retry,
+  }) async {
+    final engine = context.read<SyncEngine>();
+    final l10n = AppLocalizations.of(context)!;
+    if (!retry) {
+      final confirmed = await confirmAction(
+        context,
+        title: _discardLabel(l10n, change),
+        body: [
+          if (change.household != null)
+            change.isDeletion ? l10n.syncUndoDeletionBody : l10n.syncRestoreBody
+          else
+            change.isDeletion ? l10n.syncDismissBody : l10n.syncDeleteLocalBody,
+          change.name ?? l10n.syncDeletedEntry,
+        ].join('\n\n'),
+        confirmLabel: _discardLabel(l10n, change),
+      );
+      if (!confirmed || !context.mounted) return;
+    }
+    try {
+      final resolved = await engine.resolveRefused(change, retry: retry);
+      if (!resolved && context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.syncRefusedChanged)));
+      }
+    } catch (_) {
+      if (context.mounted) showPersistenceError(context);
+    }
+  }
+
+  String _discardLabel(AppLocalizations l10n, RefusedChange change) {
+    if (change.household != null) return l10n.syncDiscardBtn;
+    return change.isDeletion ? l10n.syncDismissBtn : l10n.syncDeleteLocalBtn;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final engine = context.watch<SyncEngine>();
-    if (engine.refused.isEmpty) return const SizedBox.shrink();
-    final cards = context.watch<LoyaltyCardViewModel>().cardList;
-    final items = context.watch<ShoppingItemViewModel>().allItems;
-
-    String nameOf(SyncEntity entity, String id) {
-      final names = switch (entity) {
-        SyncEntity.card => {
-          for (final card in cards) card.id.toLowerCase(): card.name,
-        },
-        SyncEntity.item => {
-          for (final item in items) item.id.toLowerCase(): item.name,
-        },
-      };
-      return names[id] ?? l10n.syncDeletedEntry;
-    }
+    final changes = context.watch<SyncEngine>().refused;
+    if (changes.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,19 +149,39 @@ class SyncRefusedList extends StatelessWidget {
           title: Text(l10n.syncRefusedTitle),
           subtitle: Text(l10n.syncRefusedBody),
         ),
-        for (final (entity, id, code) in engine.refused)
-          ListTile(
-            title: Text(nameOf(entity, id)),
-            subtitle: Text(_reason(l10n, code)),
-            trailing: Wrap(
+        for (final change in changes)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextButton(
-                  onPressed: () => engine.retryRefused(entity, id),
-                  child: Text(l10n.retryBtnLabel),
+                Text(
+                  change.name ?? l10n.syncDeletedEntry,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-                TextButton(
-                  onPressed: () => engine.discardRefused(entity, id),
-                  child: Text(l10n.syncDiscardBtn),
+                Text(
+                  change.isDeletion
+                      ? change.household == null
+                          ? l10n.syncDismissBody
+                          : l10n.syncRefusedDeletion
+                      : _reason(l10n, change.code),
+                ),
+                Wrap(
+                  children: [
+                    if (change.canRetry)
+                      TextButton(
+                        onPressed: () => _resolve(context, change, retry: true),
+                        child: Text(
+                          change.isDeletion
+                              ? l10n.syncRetryDeletion
+                              : l10n.retryBtnLabel,
+                        ),
+                      ),
+                    TextButton(
+                      onPressed: () => _resolve(context, change, retry: false),
+                      child: Text(_discardLabel(l10n, change)),
+                    ),
+                  ],
                 ),
               ],
             ),

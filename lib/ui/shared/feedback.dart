@@ -21,6 +21,7 @@ Future<bool> confirmAction(
     context: context,
     builder:
         (context) => AlertDialog(
+          scrollable: true,
           title: Text(title),
           content: Text(body),
           actions: [

@@ -277,7 +277,7 @@ void main() {
       final edit = (await store.pendingEdits()).single;
       await store.refuse([edit.editId], 'storage_limit_reached');
       final sync = startEngine();
-      await until(() => sync.status == SyncStatus.upToDate);
+      await until(() => sync.status == SyncStatus.refused);
       final imported = await sync.importBackup((linked, unsent) async {
         expect(linked, isTrue);
         expect(unsent, {SyncEntity.item});
@@ -286,7 +286,7 @@ void main() {
       expect(imported, isFalse);
       expect(await names(), ['Bread']);
       expect(await store.pendingImports(), isEmpty);
-      expect((await store.refusedWork()).single.$2, breadId);
+      expect((await store.refusedWork()).single.id, breadId);
     });
 
     test(
@@ -694,14 +694,110 @@ void main() {
 
     await items.create(ShoppingItem(id: breadId, name: 'Bread'));
     await until(() => sync.refused.isNotEmpty);
-    expect(sync.refused.single.$3, 'storage_limit_reached');
+    expect(sync.refused.single.code, 'storage_limit_reached');
     expect(await names(), ['Bread']);
 
     server.maxEntities = 10;
-    await sync.retryRefused(SyncEntity.item, breadId);
+    expect(sync.status, SyncStatus.refused);
+    await sync.resolveRefused(sync.refused.single, retry: true);
     await until(() => server.items.containsKey(breadId));
     await until(() => sync.refused.isEmpty);
   });
+
+  test(
+    'offline startup shows refused work and queues a retry until reconnect',
+    () async {
+      await join();
+      await store.installSnapshot(server.snapshot());
+      await items.create(ShoppingItem(id: breadId, name: 'Bread'));
+      await store.refuse([
+        (await store.pendingEdits()).single.editId,
+      ], 'storage_limit_reached');
+      api.fail = const SyncApiException(SyncApiException.unreachable);
+      final sync = startEngine();
+      await until(
+        () => sync.status == SyncStatus.offline && sync.refused.isNotEmpty,
+      );
+      expect(sync.refused.single.name, 'Bread');
+      expect(
+        await sync.resolveRefused(sync.refused.single, retry: true),
+        isTrue,
+      );
+      expect(sync.status, isNot(SyncStatus.upToDate));
+      expect((await store.pendingEdits()).single.entityId, breadId);
+      expect(server.received, isEmpty);
+      api.fail = null;
+      await until(() => sync.status == SyncStatus.upToDate);
+      expect(server.items[breadId], milk('Bread'));
+      expect(await store.hasOutstandingEdits(), isFalse);
+    },
+  );
+
+  test(
+    'unrelated uploads continue and stale restore cannot discard work',
+    () async {
+      server.items[milkId] = milk();
+      await join();
+      await store.installSnapshot(server.snapshot());
+      await items.update(ShoppingItem(id: milkId, name: 'Oat milk'));
+      await store.refuse([
+        (await store.pendingEdits()).single.editId,
+      ], 'invalid_request');
+      final sync = startEngine();
+      await until(() => sync.status == SyncStatus.refused);
+      final original = sync.refused.single;
+      await items.create(ShoppingItem(id: breadId, name: 'Bread'));
+      await until(() => server.items.containsKey(breadId));
+      server.otherDevice(milkId, milk('Changed'));
+      await until(() => sync.refused.single.household?['name'] == 'Changed');
+      expect(sync.status, SyncStatus.refused);
+      expect(await sync.resolveRefused(original, retry: false), isFalse);
+      expect(await names(), ['Bread', 'Oat milk']);
+      expect(
+        await sync.resolveRefused(sync.refused.single, retry: false),
+        isTrue,
+      );
+      expect(await names(), ['Bread', 'Changed']);
+      expect(sync.status, SyncStatus.upToDate);
+    },
+  );
+
+  test('a refusal stops dependent edits already waiting for upload', () async {
+    await join();
+    await store.installSnapshot(server.snapshot());
+    server.maxEntities = 0;
+    await items.create(ShoppingItem(id: breadId, name: 'Bread'));
+    await items.update(ShoppingItem(id: breadId, name: 'Rye bread'));
+    final sync = startEngine();
+    await until(() => sync.status == SyncStatus.refused);
+    expect(server.received.single.fields, milk('Bread'));
+    expect(sync.refused.single.name, 'Rye bread');
+    server.maxEntities = 1;
+    await sync.resolveRefused(sync.refused.single, retry: true);
+    await until(() => sync.status == SyncStatus.upToDate);
+    expect(server.items[breadId], milk('Rye bread'));
+  });
+
+  test(
+    'edits made during catch-up upload alongside an existing refusal',
+    () async {
+      await join();
+      await store.installSnapshot(server.snapshot());
+      await items.create(ShoppingItem(id: breadId, name: 'Bread'));
+      await store.refuse([
+        (await store.pendingEdits()).single.editId,
+      ], 'storage_limit_reached');
+      final download = Completer<SyncSnapshot>();
+      api.onGetState = () => download.future;
+      final sync = startEngine();
+      await until(() => api.calls.any((call) => call.startsWith('getState')));
+      await items.create(ShoppingItem(id: milkId, name: 'Milk'));
+      download.complete(server.snapshot());
+      await until(() => server.items.containsKey(milkId));
+      expect(sync.status, SyncStatus.refused);
+      expect(server.received.single.entityId, milkId);
+    },
+  );
 
   test('a revoked session unlinks and keeps local data', () async {
     server.items[milkId] = milk();

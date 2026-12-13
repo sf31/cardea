@@ -766,27 +766,38 @@
     "@syncStripAttention": {
         "description": "Strip when sync is blocked"
     },
+    "syncStatusSyncing": "Syncing…",
+    "syncUndoDeletionBody": "Cancel the deletion and restore the last household copy saved on this device.",
+    "syncRestoreBody": "You’ll lose your unsynced changes. This device will show the last household copy saved here.",
+    "syncDismissBody": "This entry is already missing from both copies. Clear the unsynced deletion?",
+    "syncDeleteLocalBody": "No household copy is available on this device. You may permanently delete the only copy.",
+    "syncRefusedChanged": "This entry changed. Review it again.",
+    "syncDismissBtn": "Dismiss",
+    "syncDeleteLocalBtn": "Delete local copy",
+    "syncRefusedDeletion": "The deletion failed. Retry to delete it for everyone, or restore it here.",
+    "syncRetryDeletion": "Retry deletion",
+    "syncRefusedRemoved": "The household deleted this entry. Its changes are kept here. To share it again, add a new entry.",
     "syncRefusedTitle": "Changes not synced",
     "@syncRefusedTitle": {
         "description": "Title of the refused changes list"
     },
-    "syncRefusedBody": "The household didn't accept these changes. They are still on this device.",
+    "syncRefusedBody": "These changes are saved on this device only.",
     "@syncRefusedBody": {
         "description": "Explains refused changes"
     },
-    "syncRefusedLimit": "The household has reached its limit of cards and items.",
+    "syncRefusedLimit": "The household is full. Remove an unneeded card or item, then retry.",
     "@syncRefusedLimit": {
         "description": "Refusal reason: storage limit"
     },
-    "syncRefusedTooLarge": "Too large to sync.",
+    "syncRefusedTooLarge": "This entry is too large. Shorten it and retry.",
     "@syncRefusedTooLarge": {
         "description": "Refusal reason: too large"
     },
-    "syncRefusedInvalid": "The server didn't accept this data.",
+    "syncRefusedInvalid": "The server rejected this entry. Check its details and retry.",
     "@syncRefusedInvalid": {
         "description": "Refusal reason: invalid data"
     },
-    "syncDiscardBtn": "Use household version",
+    "syncDiscardBtn": "Restore household version",
     "@syncDiscardBtn": {
         "description": "Button that discards a refused change"
     },

@@ -220,7 +220,7 @@ void main() {
         expect((await cards.getAll()).single.name, 'Coop');
         expect(await itemNames(), ['Bread', 'Milk']);
         expect((await store.pendingEdits()).single.editId, edits.last.editId);
-        expect((await store.refusedWork()).single.$2, milkId);
+        expect((await store.refusedWork()).single.id, milkId);
         expect(await store.pendingImports(), isEmpty);
       },
     );
@@ -623,14 +623,16 @@ void main() {
 
       expect(await store.pendingEdits(), isEmpty);
       expect(await itemNames(), ['Rye bread']);
-      expect(await store.refusedWork(), [
-        (SyncEntity.item, breadId, 'storage_limit_reached'),
-      ]);
+      final refusal = (await store.refusedWork()).single;
+      expect(refusal.id, breadId);
+      expect(refusal.code, 'storage_limit_reached');
+      expect(refusal.name, 'Rye bread');
+      expect(refusal.household, isNull);
       // A snapshot does not remove it.
       await store.installSnapshot(snapshot(2));
       expect(await itemNames(), ['Rye bread']);
 
-      await store.retryRefused(SyncEntity.item, breadId);
+      expect(await store.resolveRefused(refusal, retry: true), isTrue);
       final retry = (await store.pendingEdits()).single;
       expect(retry.fields, milk(name: 'Rye bread'));
       expect(retry.editId, isNot(creation.editId));
@@ -645,11 +647,132 @@ void main() {
         results(1, [(edit.editId, EditStatus.rejected, 'invalid_request')]),
       );
 
-      await store.discardRefused(SyncEntity.item, milkId);
+      expect(
+        await store.resolveRefused(
+          (await store.refusedWork()).single,
+          retry: false,
+        ),
+        isTrue,
+      );
 
       expect(await itemNames(), ['Milk']);
       expect(await store.refusedWork(), isEmpty);
     });
+
+    test(
+      'a later correction invalidates a request to delete the only copy',
+      () async {
+        await store.installSnapshot(snapshot(1));
+        await items.create(item(breadId, 'Bread'));
+        await store.refuse([
+          (await store.pendingEdits()).single.editId,
+        ], 'storage_limit_reached');
+        final old = (await store.refusedWork()).single;
+        await items.update(item(breadId, 'Rye'));
+        expect(await store.resolveRefused(old, retry: false), isFalse);
+        expect(await itemNames(), ['Rye']);
+        final latest = (await store.refusedWork()).single;
+        expect(await store.resolveRefused(latest, retry: false), isTrue);
+        expect(await itemNames(), isEmpty);
+        expect(await store.hasOutstandingEdits(), isFalse);
+      },
+    );
+
+    test(
+      'retry only sends corrected fields, keeping other household changes',
+      () async {
+        await store.installSnapshot(snapshot(1, items: {milkId: milk()}));
+        await items.update(item(milkId, 'Oat'));
+        await store.refuse([
+          (await store.pendingEdits()).single.editId,
+        ], 'invalid_request');
+        await items.update(item(milkId, 'Oat milk'));
+        await store.applyChangeEvent(
+          event(2, [itemChange(milkId, milk(completedAt: 123))]),
+        );
+        final change = (await store.refusedWork()).single;
+        expect(await store.resolveRefused(change, retry: true), isTrue);
+        expect((await store.pendingEdits()).single.fields, {
+          'name': 'Oat milk',
+        });
+        expect(
+          (await itemById(milkId)).completedAt?.millisecondsSinceEpoch,
+          123,
+        );
+      },
+    );
+
+    for (final retry in [false, true]) {
+      test(
+        'refused deletion survives reopening before ${retry ? 'retry' : 'restore'}',
+        () async {
+          final dir = await Directory.systemTemp.createTemp('cardea_refused');
+          addTearDown(() => dir.delete(recursive: true));
+          final path = '${dir.path}/test.db';
+          final first = await DatabaseService.open(path);
+          final initial = SyncStore(first);
+          await initial.installSnapshot(snapshot(1, items: {milkId: milk()}));
+          await ShoppingItemRepository(db: first, sync: initial).delete(milkId);
+          final editId = (await initial.pendingEdits()).single.editId;
+          await initial.refuse([editId], 'invalid_request');
+          await first.close();
+          final reopened = await DatabaseService.open(path);
+          addTearDown(reopened.close);
+          final restored = SyncStore(reopened);
+          final change = (await restored.refusedWork()).single;
+          expect(change.name, 'Milk');
+          expect(change.isDeletion, isTrue);
+          expect(await restored.resolveRefused(change, retry: retry), isTrue);
+          expect(await restored.refusedWork(), isEmpty);
+          final local = await restored.localEntities(SyncEntity.item);
+          if (retry) {
+            expect(local, isEmpty);
+            final next = (await restored.pendingEdits()).single;
+            expect(next.editId, isNot(editId));
+            expect(next.fields, isNull);
+          } else {
+            expect(local[milkId], milk());
+            expect(await restored.hasOutstandingEdits(), isFalse);
+          }
+        },
+      );
+    }
+
+    for (final live in [false, true]) {
+      test(
+        'a household deletion preserves a refused card after ${live ? 'live update' : 'reconnect'}',
+        () async {
+          await store.installSnapshot(snapshot(1, cards: {coopId: coop()}));
+          await cards.update(card(coopId, 'Local', usageCount: 7));
+          await store.refuse([
+            (await store.pendingEdits()).single.editId,
+          ], 'invalid_request');
+          final previous = (await store.refusedWork()).single;
+          if (live) {
+            await store.applyChangeEvent(
+              event(2, [
+                SyncChange(entity: SyncEntity.card, id: coopId, fields: null),
+              ]),
+            );
+          } else {
+            await store.installSnapshot(snapshot(2));
+          }
+          expect(await store.resolveRefused(previous, retry: false), isFalse);
+          final copy = (await store.refusedWork()).single;
+          expect(copy.name, 'Local');
+          expect(copy.household, isNull);
+          expect(copy.canRetry, isFalse);
+          expect(await store.resolveRefused(copy, retry: true), isFalse);
+          await store.installSnapshot(snapshot(3));
+          expect(await store.pendingEdits(), isEmpty);
+          final local = (await cards.getAll()).single;
+          expect(local.barcode, '0029000123');
+          expect(local.usageCount, 7);
+          expect(await store.resolveRefused(copy, retry: false), isTrue);
+          expect(await cards.getAll(), isEmpty);
+        },
+      );
+    }
 
     test('an edit too large to send is refused with its dependents', () async {
       await store.installSnapshot(snapshot(1, items: {milkId: milk()}));
