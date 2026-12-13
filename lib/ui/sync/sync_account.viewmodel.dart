@@ -1,0 +1,131 @@
+import 'package:cardea/data/sync/sync_api.dart';
+import 'package:cardea/data/sync/sync_session.dart';
+import 'package:flutter/foundation.dart';
+
+/// Creates an API client for a server base URL. The caller closes it.
+typedef SyncApiFactory = SyncApi Function(Uri baseUrl);
+
+/// Why the server ended this device's session.
+enum SyncSessionEnd { revoked, accountDeleted }
+
+/// Whether this device is linked to a household account.
+class SyncAccountViewModel with ChangeNotifier {
+  final SyncSessionStore _store;
+  final SyncApiFactory apiFor;
+
+  SyncSession? _session;
+  bool isLoading = true;
+
+  /// Set when the server ended the session, until the user links again.
+  SyncSessionEnd? sessionEnd;
+
+  SyncAccountViewModel({required SyncSessionStore store, SyncApiFactory? api})
+    : _store = store,
+      apiFor = api ?? SyncApi.new {
+    load();
+  }
+
+  SyncSession? get session => _session;
+
+  Future<void> load() async {
+    isLoading = true;
+    notifyListeners();
+    _session = await _store.load();
+    isLoading = false;
+    notifyListeners();
+  }
+
+  /// Stores a session the server just granted.
+  Future<void> signedIn({
+    required Uri serverUrl,
+    required SessionGrant grant,
+    required String deviceName,
+    String? email,
+  }) async {
+    final session = SyncSession(
+      serverUrl: serverUrl,
+      token: grant.token,
+      deviceId: grant.deviceId,
+      deviceName: deviceName,
+      email: email,
+    );
+    await _store.save(session);
+    _session = session;
+    sessionEnd = null;
+    notifyListeners();
+  }
+
+  /// Runs an authenticated request. When the server says the session was
+  /// revoked, expired or its account deleted, this device is unlinked
+  /// (keeping local data) before the error is rethrown.
+  Future<T> authenticated<T>(
+    Future<T> Function(SyncApi api, String token) request,
+  ) async {
+    final session = _session;
+    if (session == null) {
+      throw const SyncApiException('unauthenticated', statusCode: 401);
+    }
+    final api = apiFor(session.serverUrl);
+    try {
+      return await request(api, session.token);
+    } on SyncApiException catch (error) {
+      if (error.code == 'unauthenticated') {
+        await _unlink(SyncSessionEnd.revoked);
+      } else if (error.code == 'account_deleted') {
+        await _unlink(SyncSessionEnd.accountDeleted);
+      }
+      rethrow;
+    } finally {
+      api.close();
+    }
+  }
+
+  /// Renames this device on the server and locally.
+  Future<void> renameDevice(String name) async {
+    await authenticated((api, token) => api.renameCurrentDevice(token, name));
+    final session = _session;
+    if (session == null) return;
+    final renamed = SyncSession(
+      serverUrl: session.serverUrl,
+      token: session.token,
+      deviceId: session.deviceId,
+      deviceName: name,
+      email: session.email,
+    );
+    await _store.save(renamed);
+    _session = renamed;
+    notifyListeners();
+  }
+
+  Future<void> _unlink(SyncSessionEnd reason) async {
+    await _store.clear();
+    _session = null;
+    sessionEnd = reason;
+    notifyListeners();
+  }
+
+  void dismissSessionEnd() {
+    sessionEnd = null;
+    notifyListeners();
+  }
+
+  /// Signs this device out. Tries to end the session on the server, but
+  /// unlinks locally even offline. Local cards and items are kept.
+  Future<void> signOut() async {
+    final session = _session;
+    if (session == null) return;
+
+    final api = apiFor(session.serverUrl);
+    try {
+      await api.signOut(session.token);
+    } on SyncApiException {
+      // Offline, already revoked or account deleted: unlink anyway.
+    } finally {
+      api.close();
+    }
+    await _store.clear();
+    _session = null;
+    sessionEnd = null;
+    notifyListeners();
+  }
+}

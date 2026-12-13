@@ -7,9 +7,13 @@ import 'data/repositories/loyalty_card.repository.dart';
 import 'data/repositories/shopping_item.repository.dart';
 import 'data/services/database.service.dart';
 import 'data/services/shared_prefs.service.dart';
+import 'data/sync/invitation.dart';
+import 'data/sync/sync_session.dart';
 import 'l10n/app_localizations.dart';
 import 'ui/loyalty-card/loyalty_card.viewmodel.dart';
 import 'ui/shopping-list/shopping_item.viewmodel.dart';
+import 'ui/sync/sync_account.viewmodel.dart';
+import 'ui/sync/sync_join_page.dart';
 import 'utils/theme_provider.dart';
 
 Future<void> main() async {
@@ -34,19 +38,63 @@ Future<void> main() async {
           create:
               (_) => ShoppingItemViewModel(repository: shoppingItemRepository),
         ),
+        ChangeNotifierProvider(
+          create: (_) => SyncAccountViewModel(store: SyncSessionStore()),
+        ),
       ],
       child: MyApp(),
     ),
   );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Registered before MaterialApp's own observer, so invitation links are
+    // handled here instead of being pushed as named routes.
+    WidgetsBinding.instance.addObserver(this);
+    final initialLink = Invitation.tryParse(
+      WidgetsBinding.instance.platformDispatcher.defaultRouteName,
+    );
+    if (initialLink != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _open(initialLink));
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation routeInformation) {
+    final invitation = Invitation.tryParse(routeInformation.uri.toString());
+    if (invitation == null) return Future.value(false);
+    _open(invitation);
+    return Future.value(true);
+  }
+
+  void _open(Invitation invitation) {
+    final navigator = _navigatorKey.currentState;
+    if (navigator != null) openInvitation(navigator, invitation);
+  }
 
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.green,
@@ -61,6 +109,10 @@ class MyApp extends StatelessWidget {
       ),
       themeMode: themeProvider.themeMode,
       home: const MyHomePage(),
+      // Start on the home page even when opened by an invitation link,
+      // which initState opens on top.
+      onGenerateInitialRoutes:
+          (_) => [MaterialPageRoute<void>(builder: (_) => const MyHomePage())],
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
     );

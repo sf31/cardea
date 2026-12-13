@@ -235,4 +235,328 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingListNoCompletedLabel => 'No completed items.';
+
+  @override
+  String get syncTitle => 'Sync';
+
+  @override
+  String get syncIntroBody =>
+      'Sync is optional and Cardea keeps working offline without it. When you turn it on, your cards and shopping list are shared with every device signed in to your household account.';
+
+  @override
+  String get syncIntroLocal =>
+      'Preferences and how often you use each card stay on this device.';
+
+  @override
+  String get syncIntroOperator =>
+      'Your data is stored on a server you choose. Whoever runs that server can read it, so pick one you trust.';
+
+  @override
+  String get syncServerAddressLabel => 'Server address';
+
+  @override
+  String get syncServerAddressHint => 'sync.example.com';
+
+  @override
+  String get syncServerAddressInvalid =>
+      'Enter a valid HTTPS address, such as sync.example.com.';
+
+  @override
+  String get syncCheckServerBtn => 'Check server';
+
+  @override
+  String get syncServerUnreachable =>
+      'Can\'t reach the server. Check the address and your connection.';
+
+  @override
+  String get syncNotACardeaServer =>
+      'This address doesn\'t look like a Cardea sync server.';
+
+  @override
+  String get syncServerUnavailable =>
+      'The server is temporarily unavailable. Try again later.';
+
+  @override
+  String get syncRateLimited => 'Too many attempts. Try again later.';
+
+  @override
+  String syncRateLimitedSeconds(int seconds) {
+    return 'Too many attempts. Try again in $seconds seconds.';
+  }
+
+  @override
+  String get syncServerIncompatible =>
+      'This server uses a different sync version. Update Cardea or choose another server.';
+
+  @override
+  String get syncServerCompatible => 'Compatible server';
+
+  @override
+  String get syncServerVersionLabel => 'Server version';
+
+  @override
+  String get syncServerRegistrationLabel => 'New accounts';
+
+  @override
+  String get syncServerEmailVerificationLabel => 'Email verification';
+
+  @override
+  String get syncServerPasswordResetLabel => 'Password reset';
+
+  @override
+  String get syncServerMaxDevicesLabel => 'Devices per household';
+
+  @override
+  String get syncServerMaxEntitiesLabel => 'Cards and items per household';
+
+  @override
+  String get syncOpen => 'Open';
+
+  @override
+  String get syncClosed => 'Closed';
+
+  @override
+  String get syncOn => 'On';
+
+  @override
+  String get syncOff => 'Off';
+
+  @override
+  String get syncAvailable => 'Available';
+
+  @override
+  String get syncUnavailable => 'Not available';
+
+  @override
+  String get syncInvalidCredentials => 'Email or password is incorrect.';
+
+  @override
+  String get syncInvalidCode =>
+      'This code is wrong or has expired. Check it or ask for a new one.';
+
+  @override
+  String get syncEmailTaken =>
+      'This email already has an account. Sign in instead.';
+
+  @override
+  String get syncDeviceLimitReached =>
+      'This household has reached its device limit. Disconnect a device from another phone, then try again.';
+
+  @override
+  String get syncFeatureDisabled => 'This server doesn\'t offer this option.';
+
+  @override
+  String get syncAccountDeleted => 'This household account has been deleted.';
+
+  @override
+  String get syncInvalidRequest =>
+      'The server didn\'t accept these details. Check them and try again.';
+
+  @override
+  String get syncDeviceNameAndroid => 'Android phone';
+
+  @override
+  String get syncDeviceNameIos => 'iPhone';
+
+  @override
+  String get syncEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get syncPasswordLength => 'Use 8 to 128 characters.';
+
+  @override
+  String get syncDeviceNameLength => 'Enter a name of up to 80 characters.';
+
+  @override
+  String get syncEmailLabel => 'Email';
+
+  @override
+  String get syncPasswordLabel => 'Password';
+
+  @override
+  String get syncPasswordAgainLabel => 'Repeat password';
+
+  @override
+  String get syncPasswordMismatch => 'The passwords don\'t match.';
+
+  @override
+  String get syncSharedPasswordHint =>
+      'Everyone in your household uses this email and password to connect their devices.';
+
+  @override
+  String get syncDeviceNameLabel => 'Device name';
+
+  @override
+  String get syncDeviceNameHelp =>
+      'Shown to your household in the device list.';
+
+  @override
+  String get syncSignInTitle => 'Sign in';
+
+  @override
+  String syncSignInBody(String server) {
+    return 'Sign in to your household account on $server.';
+  }
+
+  @override
+  String get syncSignInBtn => 'Sign in';
+
+  @override
+  String get syncRegisterTitle => 'Create household account';
+
+  @override
+  String syncRegisterBody(String server) {
+    return 'Create one account for your household on $server.';
+  }
+
+  @override
+  String get syncCreateAccountBtn => 'Create household account';
+
+  @override
+  String get syncSendCodeBtn => 'Send code';
+
+  @override
+  String syncCodeSentBody(String email) {
+    return 'We sent a code to $email. Enter it below. If this address already has an account, the email explains how to sign in instead.';
+  }
+
+  @override
+  String get syncCodeLabel => 'Code from the email';
+
+  @override
+  String get syncCodeInvalid => 'Enter the 8-character code from the email.';
+
+  @override
+  String get syncResendCodeBtn => 'Send a new code';
+
+  @override
+  String get syncCodeResent => 'New code sent.';
+
+  @override
+  String get syncChangeEmailBtn => 'Use a different email';
+
+  @override
+  String get syncRegistrationClosed =>
+      'This server doesn\'t accept new accounts.';
+
+  @override
+  String get syncServerLabel => 'Server';
+
+  @override
+  String get syncSignOutBtn => 'Sign out';
+
+  @override
+  String get syncSignOutTitle => 'Sign out of sync?';
+
+  @override
+  String get syncSignOutBody =>
+      'This device stops syncing. Your cards and shopping list stay on this device.';
+
+  @override
+  String get syncWrongPassword => 'The password is incorrect.';
+
+  @override
+  String get syncInvitationExpired =>
+      'This invitation is invalid, already used or expired. Ask for a new one.';
+
+  @override
+  String get syncDevicesTitle => 'Devices';
+
+  @override
+  String get syncThisDevice => 'This device';
+
+  @override
+  String syncDeviceLastActive(String date) {
+    return 'Last active $date';
+  }
+
+  @override
+  String get syncRenameDeviceTitle => 'Rename this device';
+
+  @override
+  String get syncDisconnectBtn => 'Disconnect';
+
+  @override
+  String syncDisconnectDeviceTitle(String name) {
+    return 'Disconnect $name?';
+  }
+
+  @override
+  String get syncDisconnectDeviceBody =>
+      'That device stops syncing but keeps its data. Enter the household password to confirm.';
+
+  @override
+  String get syncDisconnectOthersTitle => 'Disconnect all other devices';
+
+  @override
+  String get syncDisconnectOthersBody =>
+      'Every other device stops syncing but keeps its data. Open invitations stop working. Enter the household password to confirm.';
+
+  @override
+  String get syncAddDeviceTitle => 'Add a device';
+
+  @override
+  String get syncAddDeviceBody =>
+      'Enter the household password to create a single-use invitation.';
+
+  @override
+  String get syncCreateInvitationBtn => 'Create invitation';
+
+  @override
+  String get syncInvitationBody =>
+      'On the other device, open Cardea, go to Settings > Sync > Join with an invitation and scan this code. You can also send the link instead.';
+
+  @override
+  String syncInvitationExpires(String time) {
+    return 'Works once, until $time.';
+  }
+
+  @override
+  String get syncCopyLinkBtn => 'Copy link';
+
+  @override
+  String get syncInvitationLinkWarning =>
+      'Anyone with this link can join your household until it is used or expires. Share it only with people you trust.';
+
+  @override
+  String get syncJoinTitle => 'Join with an invitation';
+
+  @override
+  String get syncJoinBody =>
+      'On a device that already syncs, open Settings > Sync > Add a device. Then scan its code here or paste the link it shares.';
+
+  @override
+  String get syncScanInvitationBtn => 'Scan invitation code';
+
+  @override
+  String get syncInvitationLinkLabel => 'Invitation link';
+
+  @override
+  String get syncInvitationInvalid => 'This is not a Cardea invitation.';
+
+  @override
+  String get syncContinueBtn => 'Continue';
+
+  @override
+  String syncJoinConfirmTitle(String server) {
+    return 'Join the household on $server?';
+  }
+
+  @override
+  String get syncJoinBtn => 'Join';
+
+  @override
+  String get syncAlreadyLinked =>
+      'This device is already connected to a household. Sign out in Settings > Sync before joining another.';
+
+  @override
+  String get syncJoined => 'This device is now connected.';
+
+  @override
+  String get syncSessionRevokedNotice =>
+      'This device was signed out by the server. Your data is still here. Sign in again to resume syncing.';
+
+  @override
+  String get syncAccountDeletedNotice =>
+      'The household account was deleted. Your data is still on this device.';
 }

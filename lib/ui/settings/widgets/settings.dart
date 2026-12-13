@@ -1,5 +1,6 @@
 import 'package:cardea/l10n/app_localizations.dart';
 import 'package:cardea/ui/settings/widgets/import_export_data.dart';
+import 'package:cardea/ui/sync/sync_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -41,6 +42,11 @@ class Settings extends StatelessWidget {
                     },
                   ),
                 },
+          ),
+          ListTile(
+            leading: const Icon(Icons.sync),
+            title: Text(localizations?.syncTitle ?? ''),
+            onTap: () => Navigator.of(context).push(SyncPage.route()),
           ),
         ],
       ),

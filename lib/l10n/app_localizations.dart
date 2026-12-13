@@ -517,6 +517,570 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No completed items.'**
   String get shoppingListNoCompletedLabel;
+
+  /// Title of the sync screen and its settings entry
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncTitle;
+
+  /// Explains what sync does
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is optional and Cardea keeps working offline without it. When you turn it on, your cards and shopping list are shared with every device signed in to your household account.'**
+  String get syncIntroBody;
+
+  /// Explains what stays local
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences and how often you use each card stay on this device.'**
+  String get syncIntroLocal;
+
+  /// Explains that the server operator can read synced data
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is stored on a server you choose. Whoever runs that server can read it, so pick one you trust.'**
+  String get syncIntroOperator;
+
+  /// Label of the sync server address field
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get syncServerAddressLabel;
+
+  /// Hint of the sync server address field
+  ///
+  /// In en, this message translates to:
+  /// **'sync.example.com'**
+  String get syncServerAddressHint;
+
+  /// Error for an invalid sync server address
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid HTTPS address, such as sync.example.com.'**
+  String get syncServerAddressInvalid;
+
+  /// Button that checks the sync server
+  ///
+  /// In en, this message translates to:
+  /// **'Check server'**
+  String get syncCheckServerBtn;
+
+  /// Error when the sync server cannot be reached
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the server. Check the address and your connection.'**
+  String get syncServerUnreachable;
+
+  /// Error when the address does not answer like a sync server
+  ///
+  /// In en, this message translates to:
+  /// **'This address doesn\'t look like a Cardea sync server.'**
+  String get syncNotACardeaServer;
+
+  /// Error when the sync server reports an outage
+  ///
+  /// In en, this message translates to:
+  /// **'The server is temporarily unavailable. Try again later.'**
+  String get syncServerUnavailable;
+
+  /// Error when the sync server rate limits the app
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again later.'**
+  String get syncRateLimited;
+
+  /// Error when the sync server rate limits the app, with the wait time
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {seconds} seconds.'**
+  String syncRateLimitedSeconds(int seconds);
+
+  /// Error when the sync server protocol is not supported
+  ///
+  /// In en, this message translates to:
+  /// **'This server uses a different sync version. Update Cardea or choose another server.'**
+  String get syncServerIncompatible;
+
+  /// Shown when the sync server is supported
+  ///
+  /// In en, this message translates to:
+  /// **'Compatible server'**
+  String get syncServerCompatible;
+
+  /// Label for the sync server version
+  ///
+  /// In en, this message translates to:
+  /// **'Server version'**
+  String get syncServerVersionLabel;
+
+  /// Label for whether the server accepts new accounts
+  ///
+  /// In en, this message translates to:
+  /// **'New accounts'**
+  String get syncServerRegistrationLabel;
+
+  /// Label for whether the server verifies email addresses
+  ///
+  /// In en, this message translates to:
+  /// **'Email verification'**
+  String get syncServerEmailVerificationLabel;
+
+  /// Label for whether the server offers password reset
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset'**
+  String get syncServerPasswordResetLabel;
+
+  /// Label for the device limit
+  ///
+  /// In en, this message translates to:
+  /// **'Devices per household'**
+  String get syncServerMaxDevicesLabel;
+
+  /// Label for the combined card and item limit
+  ///
+  /// In en, this message translates to:
+  /// **'Cards and items per household'**
+  String get syncServerMaxEntitiesLabel;
+
+  /// Value: new accounts accepted
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get syncOpen;
+
+  /// Value: new accounts not accepted
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get syncClosed;
+
+  /// Value: feature enabled
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get syncOn;
+
+  /// Value: feature disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get syncOff;
+
+  /// Value: feature available
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get syncAvailable;
+
+  /// Value: feature not available
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get syncUnavailable;
+
+  /// Error for wrong sign-in credentials
+  ///
+  /// In en, this message translates to:
+  /// **'Email or password is incorrect.'**
+  String get syncInvalidCredentials;
+
+  /// Error for a wrong or expired email code
+  ///
+  /// In en, this message translates to:
+  /// **'This code is wrong or has expired. Check it or ask for a new one.'**
+  String get syncInvalidCode;
+
+  /// Error when the email is already registered
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Sign in instead.'**
+  String get syncEmailTaken;
+
+  /// Error when the household has too many devices
+  ///
+  /// In en, this message translates to:
+  /// **'This household has reached its device limit. Disconnect a device from another phone, then try again.'**
+  String get syncDeviceLimitReached;
+
+  /// Error when a server feature is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'This server doesn\'t offer this option.'**
+  String get syncFeatureDisabled;
+
+  /// Error when the account was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'This household account has been deleted.'**
+  String get syncAccountDeleted;
+
+  /// Error when the server rejects the request
+  ///
+  /// In en, this message translates to:
+  /// **'The server didn\'t accept these details. Check them and try again.'**
+  String get syncInvalidRequest;
+
+  /// Suggested device name on Android
+  ///
+  /// In en, this message translates to:
+  /// **'Android phone'**
+  String get syncDeviceNameAndroid;
+
+  /// Suggested device name on iOS
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone'**
+  String get syncDeviceNameIos;
+
+  /// Error for an invalid email
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get syncEmailInvalid;
+
+  /// Error for a password of the wrong length
+  ///
+  /// In en, this message translates to:
+  /// **'Use 8 to 128 characters.'**
+  String get syncPasswordLength;
+
+  /// Error for an empty or too long device name
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name of up to 80 characters.'**
+  String get syncDeviceNameLength;
+
+  /// Label of the account email
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get syncEmailLabel;
+
+  /// Label of the password field
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get syncPasswordLabel;
+
+  /// Label of the password confirmation field
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat password'**
+  String get syncPasswordAgainLabel;
+
+  /// Error when the two passwords differ
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords don\'t match.'**
+  String get syncPasswordMismatch;
+
+  /// Explains that the household shares one password
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in your household uses this email and password to connect their devices.'**
+  String get syncSharedPasswordHint;
+
+  /// Label of the device name
+  ///
+  /// In en, this message translates to:
+  /// **'Device name'**
+  String get syncDeviceNameLabel;
+
+  /// Help text of the device name field
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to your household in the device list.'**
+  String get syncDeviceNameHelp;
+
+  /// Title of the sign-in screen
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get syncSignInTitle;
+
+  /// Intro of the sign-in screen
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your household account on {server}.'**
+  String syncSignInBody(String server);
+
+  /// Sign-in button
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get syncSignInBtn;
+
+  /// Title of the registration screen
+  ///
+  /// In en, this message translates to:
+  /// **'Create household account'**
+  String get syncRegisterTitle;
+
+  /// Intro of the registration screen
+  ///
+  /// In en, this message translates to:
+  /// **'Create one account for your household on {server}.'**
+  String syncRegisterBody(String server);
+
+  /// Button that creates the account
+  ///
+  /// In en, this message translates to:
+  /// **'Create household account'**
+  String get syncCreateAccountBtn;
+
+  /// Button that emails a verification code
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get syncSendCodeBtn;
+
+  /// Shown after a verification code is sent
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to {email}. Enter it below. If this address already has an account, the email explains how to sign in instead.'**
+  String syncCodeSentBody(String email);
+
+  /// Label of the verification code field
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the email'**
+  String get syncCodeLabel;
+
+  /// Error for a malformed code
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 8-character code from the email.'**
+  String get syncCodeInvalid;
+
+  /// Button that sends a new verification code
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get syncResendCodeBtn;
+
+  /// Confirmation that a new code was sent
+  ///
+  /// In en, this message translates to:
+  /// **'New code sent.'**
+  String get syncCodeResent;
+
+  /// Button to go back and change the email
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different email'**
+  String get syncChangeEmailBtn;
+
+  /// Shown when the server has registration closed
+  ///
+  /// In en, this message translates to:
+  /// **'This server doesn\'t accept new accounts.'**
+  String get syncRegistrationClosed;
+
+  /// Label of the sync server address
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get syncServerLabel;
+
+  /// Sign-out button
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get syncSignOutBtn;
+
+  /// Title of the sign-out confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of sync?'**
+  String get syncSignOutTitle;
+
+  /// Body of the sign-out confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'This device stops syncing. Your cards and shopping list stay on this device.'**
+  String get syncSignOutBody;
+
+  /// Error when the password confirmation is wrong
+  ///
+  /// In en, this message translates to:
+  /// **'The password is incorrect.'**
+  String get syncWrongPassword;
+
+  /// Error when an invitation cannot be claimed
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation is invalid, already used or expired. Ask for a new one.'**
+  String get syncInvitationExpired;
+
+  /// Title of the device list
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get syncDevicesTitle;
+
+  /// Marks the current device in the list
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get syncThisDevice;
+
+  /// Last activity of another device
+  ///
+  /// In en, this message translates to:
+  /// **'Last active {date}'**
+  String syncDeviceLastActive(String date);
+
+  /// Title of the rename dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Rename this device'**
+  String get syncRenameDeviceTitle;
+
+  /// Button that disconnects a device
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get syncDisconnectBtn;
+
+  /// Title of the disconnect dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect {name}?'**
+  String syncDisconnectDeviceTitle(String name);
+
+  /// Body of the disconnect dialog
+  ///
+  /// In en, this message translates to:
+  /// **'That device stops syncing but keeps its data. Enter the household password to confirm.'**
+  String get syncDisconnectDeviceBody;
+
+  /// Button and dialog title to disconnect every other device
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect all other devices'**
+  String get syncDisconnectOthersTitle;
+
+  /// Body of the disconnect-all dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Every other device stops syncing but keeps its data. Open invitations stop working. Enter the household password to confirm.'**
+  String get syncDisconnectOthersBody;
+
+  /// Button and title for inviting a device
+  ///
+  /// In en, this message translates to:
+  /// **'Add a device'**
+  String get syncAddDeviceTitle;
+
+  /// Body of the invitation password dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the household password to create a single-use invitation.'**
+  String get syncAddDeviceBody;
+
+  /// Button that creates an invitation
+  ///
+  /// In en, this message translates to:
+  /// **'Create invitation'**
+  String get syncCreateInvitationBtn;
+
+  /// Instructions on the invitation screen
+  ///
+  /// In en, this message translates to:
+  /// **'On the other device, open Cardea, go to Settings > Sync > Join with an invitation and scan this code. You can also send the link instead.'**
+  String get syncInvitationBody;
+
+  /// Invitation expiry
+  ///
+  /// In en, this message translates to:
+  /// **'Works once, until {time}.'**
+  String syncInvitationExpires(String time);
+
+  /// Button that copies the invitation link
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get syncCopyLinkBtn;
+
+  /// Warning about sharing the invitation link
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with this link can join your household until it is used or expires. Share it only with people you trust.'**
+  String get syncInvitationLinkWarning;
+
+  /// Title and button to join a household
+  ///
+  /// In en, this message translates to:
+  /// **'Join with an invitation'**
+  String get syncJoinTitle;
+
+  /// Instructions on the join screen
+  ///
+  /// In en, this message translates to:
+  /// **'On a device that already syncs, open Settings > Sync > Add a device. Then scan its code here or paste the link it shares.'**
+  String get syncJoinBody;
+
+  /// Button that scans an invitation QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Scan invitation code'**
+  String get syncScanInvitationBtn;
+
+  /// Label of the invitation link field
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation link'**
+  String get syncInvitationLinkLabel;
+
+  /// Error for text that is not an invitation
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a Cardea invitation.'**
+  String get syncInvitationInvalid;
+
+  /// Continue button
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get syncContinueBtn;
+
+  /// Asks to confirm the server before joining
+  ///
+  /// In en, this message translates to:
+  /// **'Join the household on {server}?'**
+  String syncJoinConfirmTitle(String server);
+
+  /// Button that claims the invitation
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get syncJoinBtn;
+
+  /// Shown when opening an invitation while signed in
+  ///
+  /// In en, this message translates to:
+  /// **'This device is already connected to a household. Sign out in Settings > Sync before joining another.'**
+  String get syncAlreadyLinked;
+
+  /// Confirmation after joining
+  ///
+  /// In en, this message translates to:
+  /// **'This device is now connected.'**
+  String get syncJoined;
+
+  /// Notice after the session was revoked or expired
+  ///
+  /// In en, this message translates to:
+  /// **'This device was signed out by the server. Your data is still here. Sign in again to resume syncing.'**
+  String get syncSessionRevokedNotice;
+
+  /// Notice after the account was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'The household account was deleted. Your data is still on this device.'**
+  String get syncAccountDeletedNotice;
 }
 
 class _AppLocalizationsDelegate

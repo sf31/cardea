@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Needed only to reach a sync server the user chooses. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
 
     <application
         android:label="Cardea"
@@ -24,6 +26,14 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Sync invitations: cardea-sync://link?server=...&code=... -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="true" />
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="cardea-sync" android:host="link" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

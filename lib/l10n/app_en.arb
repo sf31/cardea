@@ -307,5 +307,431 @@
         "description": "Body for the completed shopping items confirmation dialog"
     },
     "shoppingListAllDoneLabel": "Everything is checked off.",
-    "shoppingListNoCompletedLabel": "No completed items."
+    "shoppingListNoCompletedLabel": "No completed items.",
+
+
+    "syncTitle": "Sync",
+    "@syncTitle": {
+        "description": "Title of the sync screen and its settings entry"
+    },
+    "syncIntroBody": "Sync is optional and Cardea keeps working offline without it. When you turn it on, your cards and shopping list are shared with every device signed in to your household account.",
+    "@syncIntroBody": {
+        "description": "Explains what sync does"
+    },
+    "syncIntroLocal": "Preferences and how often you use each card stay on this device.",
+    "@syncIntroLocal": {
+        "description": "Explains what stays local"
+    },
+    "syncIntroOperator": "Your data is stored on a server you choose. Whoever runs that server can read it, so pick one you trust.",
+    "@syncIntroOperator": {
+        "description": "Explains that the server operator can read synced data"
+    },
+    "syncServerAddressLabel": "Server address",
+    "@syncServerAddressLabel": {
+        "description": "Label of the sync server address field"
+    },
+    "syncServerAddressHint": "sync.example.com",
+    "@syncServerAddressHint": {
+        "description": "Hint of the sync server address field"
+    },
+    "syncServerAddressInvalid": "Enter a valid HTTPS address, such as sync.example.com.",
+    "@syncServerAddressInvalid": {
+        "description": "Error for an invalid sync server address"
+    },
+    "syncCheckServerBtn": "Check server",
+    "@syncCheckServerBtn": {
+        "description": "Button that checks the sync server"
+    },
+    "syncServerUnreachable": "Can't reach the server. Check the address and your connection.",
+    "@syncServerUnreachable": {
+        "description": "Error when the sync server cannot be reached"
+    },
+    "syncNotACardeaServer": "This address doesn't look like a Cardea sync server.",
+    "@syncNotACardeaServer": {
+        "description": "Error when the address does not answer like a sync server"
+    },
+    "syncServerUnavailable": "The server is temporarily unavailable. Try again later.",
+    "@syncServerUnavailable": {
+        "description": "Error when the sync server reports an outage"
+    },
+    "syncRateLimited": "Too many attempts. Try again later.",
+    "@syncRateLimited": {
+        "description": "Error when the sync server rate limits the app"
+    },
+    "syncRateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds.",
+    "@syncRateLimitedSeconds": {
+        "description": "Error when the sync server rate limits the app, with the wait time",
+        "placeholders": {
+            "seconds": {
+                "type": "int",
+                "example": "30"
+            }
+        }
+    },
+    "syncServerIncompatible": "This server uses a different sync version. Update Cardea or choose another server.",
+    "@syncServerIncompatible": {
+        "description": "Error when the sync server protocol is not supported"
+    },
+    "syncServerCompatible": "Compatible server",
+    "@syncServerCompatible": {
+        "description": "Shown when the sync server is supported"
+    },
+    "syncServerVersionLabel": "Server version",
+    "@syncServerVersionLabel": {
+        "description": "Label for the sync server version"
+    },
+    "syncServerRegistrationLabel": "New accounts",
+    "@syncServerRegistrationLabel": {
+        "description": "Label for whether the server accepts new accounts"
+    },
+    "syncServerEmailVerificationLabel": "Email verification",
+    "@syncServerEmailVerificationLabel": {
+        "description": "Label for whether the server verifies email addresses"
+    },
+    "syncServerPasswordResetLabel": "Password reset",
+    "@syncServerPasswordResetLabel": {
+        "description": "Label for whether the server offers password reset"
+    },
+    "syncServerMaxDevicesLabel": "Devices per household",
+    "@syncServerMaxDevicesLabel": {
+        "description": "Label for the device limit"
+    },
+    "syncServerMaxEntitiesLabel": "Cards and items per household",
+    "@syncServerMaxEntitiesLabel": {
+        "description": "Label for the combined card and item limit"
+    },
+    "syncOpen": "Open",
+    "@syncOpen": {
+        "description": "Value: new accounts accepted"
+    },
+    "syncClosed": "Closed",
+    "@syncClosed": {
+        "description": "Value: new accounts not accepted"
+    },
+    "syncOn": "On",
+    "@syncOn": {
+        "description": "Value: feature enabled"
+    },
+    "syncOff": "Off",
+    "@syncOff": {
+        "description": "Value: feature disabled"
+    },
+    "syncAvailable": "Available",
+    "@syncAvailable": {
+        "description": "Value: feature available"
+    },
+    "syncUnavailable": "Not available",
+    "@syncUnavailable": {
+        "description": "Value: feature not available"
+    },
+    "syncInvalidCredentials": "Email or password is incorrect.",
+    "@syncInvalidCredentials": {
+        "description": "Error for wrong sign-in credentials"
+    },
+    "syncInvalidCode": "This code is wrong or has expired. Check it or ask for a new one.",
+    "@syncInvalidCode": {
+        "description": "Error for a wrong or expired email code"
+    },
+    "syncEmailTaken": "This email already has an account. Sign in instead.",
+    "@syncEmailTaken": {
+        "description": "Error when the email is already registered"
+    },
+    "syncDeviceLimitReached": "This household has reached its device limit. Disconnect a device from another phone, then try again.",
+    "@syncDeviceLimitReached": {
+        "description": "Error when the household has too many devices"
+    },
+    "syncFeatureDisabled": "This server doesn't offer this option.",
+    "@syncFeatureDisabled": {
+        "description": "Error when a server feature is disabled"
+    },
+    "syncAccountDeleted": "This household account has been deleted.",
+    "@syncAccountDeleted": {
+        "description": "Error when the account was deleted"
+    },
+    "syncInvalidRequest": "The server didn't accept these details. Check them and try again.",
+    "@syncInvalidRequest": {
+        "description": "Error when the server rejects the request"
+    },
+    "syncDeviceNameAndroid": "Android phone",
+    "@syncDeviceNameAndroid": {
+        "description": "Suggested device name on Android"
+    },
+    "syncDeviceNameIos": "iPhone",
+    "@syncDeviceNameIos": {
+        "description": "Suggested device name on iOS"
+    },
+    "syncEmailInvalid": "Enter a valid email address.",
+    "@syncEmailInvalid": {
+        "description": "Error for an invalid email"
+    },
+    "syncPasswordLength": "Use 8 to 128 characters.",
+    "@syncPasswordLength": {
+        "description": "Error for a password of the wrong length"
+    },
+    "syncDeviceNameLength": "Enter a name of up to 80 characters.",
+    "@syncDeviceNameLength": {
+        "description": "Error for an empty or too long device name"
+    },
+    "syncEmailLabel": "Email",
+    "@syncEmailLabel": {
+        "description": "Label of the account email"
+    },
+    "syncPasswordLabel": "Password",
+    "@syncPasswordLabel": {
+        "description": "Label of the password field"
+    },
+    "syncPasswordAgainLabel": "Repeat password",
+    "@syncPasswordAgainLabel": {
+        "description": "Label of the password confirmation field"
+    },
+    "syncPasswordMismatch": "The passwords don't match.",
+    "@syncPasswordMismatch": {
+        "description": "Error when the two passwords differ"
+    },
+    "syncSharedPasswordHint": "Everyone in your household uses this email and password to connect their devices.",
+    "@syncSharedPasswordHint": {
+        "description": "Explains that the household shares one password"
+    },
+    "syncDeviceNameLabel": "Device name",
+    "@syncDeviceNameLabel": {
+        "description": "Label of the device name"
+    },
+    "syncDeviceNameHelp": "Shown to your household in the device list.",
+    "@syncDeviceNameHelp": {
+        "description": "Help text of the device name field"
+    },
+    "syncSignInTitle": "Sign in",
+    "@syncSignInTitle": {
+        "description": "Title of the sign-in screen"
+    },
+    "syncSignInBody": "Sign in to your household account on {server}.",
+    "@syncSignInBody": {
+        "description": "Intro of the sign-in screen",
+        "placeholders": {
+            "server": {
+                "type": "String",
+                "example": "sync.example.com"
+            }
+        }
+    },
+    "syncSignInBtn": "Sign in",
+    "@syncSignInBtn": {
+        "description": "Sign-in button"
+    },
+    "syncRegisterTitle": "Create household account",
+    "@syncRegisterTitle": {
+        "description": "Title of the registration screen"
+    },
+    "syncRegisterBody": "Create one account for your household on {server}.",
+    "@syncRegisterBody": {
+        "description": "Intro of the registration screen",
+        "placeholders": {
+            "server": {
+                "type": "String",
+                "example": "sync.example.com"
+            }
+        }
+    },
+    "syncCreateAccountBtn": "Create household account",
+    "@syncCreateAccountBtn": {
+        "description": "Button that creates the account"
+    },
+    "syncSendCodeBtn": "Send code",
+    "@syncSendCodeBtn": {
+        "description": "Button that emails a verification code"
+    },
+    "syncCodeSentBody": "We sent a code to {email}. Enter it below. If this address already has an account, the email explains how to sign in instead.",
+    "@syncCodeSentBody": {
+        "description": "Shown after a verification code is sent",
+        "placeholders": {
+            "email": {
+                "type": "String",
+                "example": "family@example.com"
+            }
+        }
+    },
+    "syncCodeLabel": "Code from the email",
+    "@syncCodeLabel": {
+        "description": "Label of the verification code field"
+    },
+    "syncCodeInvalid": "Enter the 8-character code from the email.",
+    "@syncCodeInvalid": {
+        "description": "Error for a malformed code"
+    },
+    "syncResendCodeBtn": "Send a new code",
+    "@syncResendCodeBtn": {
+        "description": "Button that sends a new verification code"
+    },
+    "syncCodeResent": "New code sent.",
+    "@syncCodeResent": {
+        "description": "Confirmation that a new code was sent"
+    },
+    "syncChangeEmailBtn": "Use a different email",
+    "@syncChangeEmailBtn": {
+        "description": "Button to go back and change the email"
+    },
+    "syncRegistrationClosed": "This server doesn't accept new accounts.",
+    "@syncRegistrationClosed": {
+        "description": "Shown when the server has registration closed"
+    },
+    "syncServerLabel": "Server",
+    "@syncServerLabel": {
+        "description": "Label of the sync server address"
+    },
+    "syncSignOutBtn": "Sign out",
+    "@syncSignOutBtn": {
+        "description": "Sign-out button"
+    },
+    "syncSignOutTitle": "Sign out of sync?",
+    "@syncSignOutTitle": {
+        "description": "Title of the sign-out confirmation"
+    },
+    "syncSignOutBody": "This device stops syncing. Your cards and shopping list stay on this device.",
+    "@syncSignOutBody": {
+        "description": "Body of the sign-out confirmation"
+    },
+    "syncWrongPassword": "The password is incorrect.",
+    "@syncWrongPassword": {
+        "description": "Error when the password confirmation is wrong"
+    },
+    "syncInvitationExpired": "This invitation is invalid, already used or expired. Ask for a new one.",
+    "@syncInvitationExpired": {
+        "description": "Error when an invitation cannot be claimed"
+    },
+    "syncDevicesTitle": "Devices",
+    "@syncDevicesTitle": {
+        "description": "Title of the device list"
+    },
+    "syncThisDevice": "This device",
+    "@syncThisDevice": {
+        "description": "Marks the current device in the list"
+    },
+    "syncDeviceLastActive": "Last active {date}",
+    "@syncDeviceLastActive": {
+        "description": "Last activity of another device",
+        "placeholders": {
+            "date": {
+                "type": "String",
+                "example": "Dec 13, 2026"
+            }
+        }
+    },
+    "syncRenameDeviceTitle": "Rename this device",
+    "@syncRenameDeviceTitle": {
+        "description": "Title of the rename dialog"
+    },
+    "syncDisconnectBtn": "Disconnect",
+    "@syncDisconnectBtn": {
+        "description": "Button that disconnects a device"
+    },
+    "syncDisconnectDeviceTitle": "Disconnect {name}?",
+    "@syncDisconnectDeviceTitle": {
+        "description": "Title of the disconnect dialog",
+        "placeholders": {
+            "name": {
+                "type": "String",
+                "example": "Kitchen tablet"
+            }
+        }
+    },
+    "syncDisconnectDeviceBody": "That device stops syncing but keeps its data. Enter the household password to confirm.",
+    "@syncDisconnectDeviceBody": {
+        "description": "Body of the disconnect dialog"
+    },
+    "syncDisconnectOthersTitle": "Disconnect all other devices",
+    "@syncDisconnectOthersTitle": {
+        "description": "Button and dialog title to disconnect every other device"
+    },
+    "syncDisconnectOthersBody": "Every other device stops syncing but keeps its data. Open invitations stop working. Enter the household password to confirm.",
+    "@syncDisconnectOthersBody": {
+        "description": "Body of the disconnect-all dialog"
+    },
+    "syncAddDeviceTitle": "Add a device",
+    "@syncAddDeviceTitle": {
+        "description": "Button and title for inviting a device"
+    },
+    "syncAddDeviceBody": "Enter the household password to create a single-use invitation.",
+    "@syncAddDeviceBody": {
+        "description": "Body of the invitation password dialog"
+    },
+    "syncCreateInvitationBtn": "Create invitation",
+    "@syncCreateInvitationBtn": {
+        "description": "Button that creates an invitation"
+    },
+    "syncInvitationBody": "On the other device, open Cardea, go to Settings > Sync > Join with an invitation and scan this code. You can also send the link instead.",
+    "@syncInvitationBody": {
+        "description": "Instructions on the invitation screen"
+    },
+    "syncInvitationExpires": "Works once, until {time}.",
+    "@syncInvitationExpires": {
+        "description": "Invitation expiry",
+        "placeholders": {
+            "time": {
+                "type": "String",
+                "example": "14:32"
+            }
+        }
+    },
+    "syncCopyLinkBtn": "Copy link",
+    "@syncCopyLinkBtn": {
+        "description": "Button that copies the invitation link"
+    },
+    "syncInvitationLinkWarning": "Anyone with this link can join your household until it is used or expires. Share it only with people you trust.",
+    "@syncInvitationLinkWarning": {
+        "description": "Warning about sharing the invitation link"
+    },
+    "syncJoinTitle": "Join with an invitation",
+    "@syncJoinTitle": {
+        "description": "Title and button to join a household"
+    },
+    "syncJoinBody": "On a device that already syncs, open Settings > Sync > Add a device. Then scan its code here or paste the link it shares.",
+    "@syncJoinBody": {
+        "description": "Instructions on the join screen"
+    },
+    "syncScanInvitationBtn": "Scan invitation code",
+    "@syncScanInvitationBtn": {
+        "description": "Button that scans an invitation QR code"
+    },
+    "syncInvitationLinkLabel": "Invitation link",
+    "@syncInvitationLinkLabel": {
+        "description": "Label of the invitation link field"
+    },
+    "syncInvitationInvalid": "This is not a Cardea invitation.",
+    "@syncInvitationInvalid": {
+        "description": "Error for text that is not an invitation"
+    },
+    "syncContinueBtn": "Continue",
+    "@syncContinueBtn": {
+        "description": "Continue button"
+    },
+    "syncJoinConfirmTitle": "Join the household on {server}?",
+    "@syncJoinConfirmTitle": {
+        "description": "Asks to confirm the server before joining",
+        "placeholders": {
+            "server": {
+                "type": "String",
+                "example": "sync.example.com"
+            }
+        }
+    },
+    "syncJoinBtn": "Join",
+    "@syncJoinBtn": {
+        "description": "Button that claims the invitation"
+    },
+    "syncAlreadyLinked": "This device is already connected to a household. Sign out in Settings > Sync before joining another.",
+    "@syncAlreadyLinked": {
+        "description": "Shown when opening an invitation while signed in"
+    },
+    "syncJoined": "This device is now connected.",
+    "@syncJoined": {
+        "description": "Confirmation after joining"
+    },
+    "syncSessionRevokedNotice": "This device was signed out by the server. Your data is still here. Sign in again to resume syncing.",
+    "@syncSessionRevokedNotice": {
+        "description": "Notice after the session was revoked or expired"
+    },
+    "syncAccountDeletedNotice": "The household account was deleted. Your data is still on this device.",
+    "@syncAccountDeletedNotice": {
+        "description": "Notice after the account was deleted"
+    }
 }
