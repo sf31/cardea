@@ -1177,6 +1177,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This device syncs with your household. Importing this file replaces the cards and shopping list on every household device.'**
   String get settingsImportConfirmSyncedBody;
+
+  /// Title of the first-sync choice screen
+  ///
+  /// In en, this message translates to:
+  /// **'Combine your data'**
+  String get firstSyncTitle;
+
+  /// Intro of the first-sync choice screen
+  ///
+  /// In en, this message translates to:
+  /// **'This device and your household both have data. Choose what to do for each list. Nothing changes until you continue.'**
+  String get firstSyncBody;
+
+  /// Counts per side
+  ///
+  /// In en, this message translates to:
+  /// **'On this device: {local} · In the household: {household}'**
+  String firstSyncCounts(int local, int household);
+
+  /// Merge choice
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get firstSyncMerge;
+
+  /// Explains merging cards
+  ///
+  /// In en, this message translates to:
+  /// **'Add this device\'s cards that the household doesn\'t have. Identical cards are kept once.'**
+  String get firstSyncMergeCards;
+
+  /// Explains merging items
+  ///
+  /// In en, this message translates to:
+  /// **'Add this device\'s items that the household doesn\'t have. Items with the same name are kept once, and stay on the list if either copy still needs buying.'**
+  String get firstSyncMergeItems;
+
+  /// Use household choice
+  ///
+  /// In en, this message translates to:
+  /// **'Use household data'**
+  String get firstSyncUseHousehold;
+
+  /// Explains using household data
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this device\'s copy and use the household\'s.'**
+  String get firstSyncUseHouseholdBody;
+
+  /// Lists household cards similar to a local card
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like this household card:\n{cards}'**
+  String firstSyncSimilarCards(String cards);
+
+  /// Adds the local card as a separate card
+  ///
+  /// In en, this message translates to:
+  /// **'Add mine too'**
+  String get firstSyncAddCard;
+
+  /// Opens the card editor before adding
+  ///
+  /// In en, this message translates to:
+  /// **'Edit, then add'**
+  String get firstSyncEditCard;
+
+  /// Removes the local copy
+  ///
+  /// In en, this message translates to:
+  /// **'Discard mine'**
+  String get firstSyncDiscardCard;
+
+  /// Shown while card decisions are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to do with each similar card first.'**
+  String get firstSyncDecideCards;
+
+  /// Title of the removal confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Remove data from this device?'**
+  String get firstSyncRemoveTitle;
+
+  /// Body of the removal confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'{cards} cards and {items} items will be removed from this device. This can\'t be undone.'**
+  String firstSyncRemoveBody(int cards, int items);
+
+  /// Confirms local removal
+  ///
+  /// In en, this message translates to:
+  /// **'Remove and continue'**
+  String get firstSyncRemoveBtn;
 }
 
 class _AppLocalizationsDelegate

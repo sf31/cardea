@@ -612,4 +612,63 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsImportConfirmSyncedBody =>
       'This device syncs with your household. Importing this file replaces the cards and shopping list on every household device.';
+
+  @override
+  String get firstSyncTitle => 'Combine your data';
+
+  @override
+  String get firstSyncBody =>
+      'This device and your household both have data. Choose what to do for each list. Nothing changes until you continue.';
+
+  @override
+  String firstSyncCounts(int local, int household) {
+    return 'On this device: $local · In the household: $household';
+  }
+
+  @override
+  String get firstSyncMerge => 'Merge';
+
+  @override
+  String get firstSyncMergeCards =>
+      'Add this device\'s cards that the household doesn\'t have. Identical cards are kept once.';
+
+  @override
+  String get firstSyncMergeItems =>
+      'Add this device\'s items that the household doesn\'t have. Items with the same name are kept once, and stay on the list if either copy still needs buying.';
+
+  @override
+  String get firstSyncUseHousehold => 'Use household data';
+
+  @override
+  String get firstSyncUseHouseholdBody =>
+      'Remove this device\'s copy and use the household\'s.';
+
+  @override
+  String firstSyncSimilarCards(String cards) {
+    return 'Looks like this household card:\n$cards';
+  }
+
+  @override
+  String get firstSyncAddCard => 'Add mine too';
+
+  @override
+  String get firstSyncEditCard => 'Edit, then add';
+
+  @override
+  String get firstSyncDiscardCard => 'Discard mine';
+
+  @override
+  String get firstSyncDecideCards =>
+      'Choose what to do with each similar card first.';
+
+  @override
+  String get firstSyncRemoveTitle => 'Remove data from this device?';
+
+  @override
+  String firstSyncRemoveBody(int cards, int items) {
+    return '$cards cards and $items items will be removed from this device. This can\'t be undone.';
+  }
+
+  @override
+  String get firstSyncRemoveBtn => 'Remove and continue';
 }

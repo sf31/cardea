@@ -3,6 +3,7 @@ import 'package:cardea/data/sync/sync_api.dart';
 import 'package:cardea/data/sync/sync_session.dart';
 import 'package:cardea/l10n/app_localizations.dart';
 import 'package:cardea/ui/shared/feedback.dart';
+import 'package:cardea/ui/sync/first_sync_page.dart';
 import 'package:cardea/ui/sync/sync_account.viewmodel.dart';
 import 'package:cardea/ui/sync/sync_engine.dart';
 import 'package:cardea/ui/sync/sync_forms.dart';
@@ -224,9 +225,27 @@ class _SyncAccountPageState extends State<SyncAccountPage> {
             Builder(
               builder: (context) {
                 final status = context.watch<SyncEngine>().status;
-                return ListTile(
-                  leading: Icon(syncStatusIcon(status)),
-                  title: Text(syncStatusText(l10n, status)),
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ListTile(
+                      leading: Icon(syncStatusIcon(status)),
+                      title: Text(syncStatusText(l10n, status)),
+                    ),
+                    if (status == SyncStatus.needsChoice)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: FilledButton(
+                          onPressed:
+                              () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const FirstSyncPage(),
+                                ),
+                              ),
+                          child: Text(l10n.firstSyncTitle),
+                        ),
+                      ),
+                  ],
                 );
               },
             ),

@@ -619,4 +619,63 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsImportConfirmSyncedBody =>
       'Questo dispositivo è sincronizzato con la tua famiglia. Importare questo file sostituirà le carte e la lista della spesa su tutti i dispositivi della famiglia.';
+
+  @override
+  String get firstSyncTitle => 'Unisci i tuoi dati';
+
+  @override
+  String get firstSyncBody =>
+      'Sia questo dispositivo sia la tua famiglia hanno dei dati. Scegli cosa fare per ciascun elenco. Non cambia nulla finché non continui.';
+
+  @override
+  String firstSyncCounts(int local, int household) {
+    return 'Su questo dispositivo: $local · Nella famiglia: $household';
+  }
+
+  @override
+  String get firstSyncMerge => 'Unisci';
+
+  @override
+  String get firstSyncMergeCards =>
+      'Aggiungi le carte di questo dispositivo che la famiglia non ha. Le carte identiche vengono tenute una volta sola.';
+
+  @override
+  String get firstSyncMergeItems =>
+      'Aggiungi gli articoli di questo dispositivo che la famiglia non ha. Gli articoli con lo stesso nome vengono tenuti una volta sola e restano da comprare se lo è almeno una copia.';
+
+  @override
+  String get firstSyncUseHousehold => 'Usa i dati della famiglia';
+
+  @override
+  String get firstSyncUseHouseholdBody =>
+      'Rimuovi la copia di questo dispositivo e usa quella della famiglia.';
+
+  @override
+  String firstSyncSimilarCards(String cards) {
+    return 'Somiglia a questa carta della famiglia:\n$cards';
+  }
+
+  @override
+  String get firstSyncAddCard => 'Aggiungi anche la mia';
+
+  @override
+  String get firstSyncEditCard => 'Modifica e aggiungi';
+
+  @override
+  String get firstSyncDiscardCard => 'Scarta la mia';
+
+  @override
+  String get firstSyncDecideCards =>
+      'Prima scegli cosa fare con ogni carta simile.';
+
+  @override
+  String get firstSyncRemoveTitle => 'Rimuovere dati da questo dispositivo?';
+
+  @override
+  String firstSyncRemoveBody(int cards, int items) {
+    return '$cards carte e $items articoli verranno rimossi da questo dispositivo. L\'operazione non può essere annullata.';
+  }
+
+  @override
+  String get firstSyncRemoveBtn => 'Rimuovi e continua';
 }

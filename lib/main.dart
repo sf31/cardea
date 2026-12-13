@@ -36,9 +36,7 @@ Future<void> main() async {
     sync: syncStore,
   );
 
-  final cardViewModel = LoyaltyCardViewModel(
-    repository: loyaltyCardRepository,
-  );
+  final cardViewModel = LoyaltyCardViewModel(repository: loyaltyCardRepository);
   final itemViewModel = ShoppingItemViewModel(
     repository: shoppingItemRepository,
   );

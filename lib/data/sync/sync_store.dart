@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../models/loyalty_card.model.dart';
 import '../models/shopping_item.model.dart';
 import 'barcode_format_codec.dart';
+import 'first_sync.dart';
 import 'sync_models.dart';
 
 const _pending = 'pending';
@@ -215,33 +216,74 @@ class SyncStore {
     };
   }
 
-  /// Completes the first sync after joining: installs [snapshot] and, for
-  /// each collection in [upload], queues every local entity as a new one
-  /// under a fresh ID. Other collections take the household's data. Saved
-  /// in one transaction, so an interrupted upload resumes with the same IDs.
+  /// The synced fields of every local entry, by its local ID.
+  Future<Map<String, EntityFields>> localEntities(SyncEntity entity) async {
+    final rows = await db.query(_tableOf(entity));
+    return {
+      for (final row in rows) row['id'] as String: _fieldsOfRow(entity, row),
+    };
+  }
+
+  /// Completes the first sync after joining: applies a [FirstSyncPlan] per
+  /// collection to the local data, queues its uploads and installs
+  /// [snapshot], all in one transaction. Imported entries get fresh IDs
+  /// that are saved before anything is sent, so an interrupted upload
+  /// resumes with the same IDs. Local entries a plan neither keeps nor
+  /// imports are removed; collections without a plan keep nothing local.
   Future<void> completeFirstSync(
-    SyncSnapshot snapshot, {
-    required Set<SyncEntity> upload,
-  }) {
+    SyncSnapshot snapshot,
+    Map<SyncEntity, FirstSyncPlan> plans,
+  ) {
     return db.transaction((txn) async {
       await txn.delete('sync_edits');
-      for (final entity in upload) {
+      for (final entity in SyncEntity.values) {
+        final plan = plans[entity] ?? const FirstSyncPlan();
         final table = _tableOf(entity);
+        final kept = <(String, String)>[];
+
         for (final row in await txn.query(table)) {
-          final freshId = const Uuid().v4();
-          await txn.update(
-            table,
-            {'id': freshId},
-            where: 'id = ?',
-            whereArgs: [row['id']],
-          );
-          await _insertEdit(
-            txn,
-            entity,
-            freshId,
-            _fieldsOfRow(entity, row),
-            status: _pending,
-          );
+          final id = row['id'] as String;
+          final target = plan.keep[id];
+          if (target != null) {
+            kept.add((id, target));
+          } else if (plan.import.contains(id)) {
+            final freshId = const Uuid().v4();
+            await txn.update(
+              table,
+              {'id': freshId},
+              where: 'id = ?',
+              whereArgs: [id],
+            );
+            await _insertEdit(
+              txn,
+              entity,
+              freshId,
+              _fieldsOfRow(entity, row),
+              status: _pending,
+            );
+          } else {
+            await txn.delete(table, where: 'id = ?', whereArgs: [id]);
+          }
+        }
+
+        // Matched rows take the household ID; extra copies of one
+        // household entry are dropped.
+        final taken = <String>{};
+        for (final (id, target) in kept) {
+          if (!taken.add(target.toLowerCase())) {
+            await txn.delete(table, where: 'id = ?', whereArgs: [id]);
+          } else if (id != target) {
+            await txn.update(
+              table,
+              {'id': target},
+              where: 'id = ?',
+              whereArgs: [id],
+            );
+          }
+        }
+
+        for (final MapEntry(key: id, value: fields) in plan.edits.entries) {
+          await _insertEdit(txn, entity, id, fields, status: _pending);
         }
       }
       await _install(txn, snapshot);

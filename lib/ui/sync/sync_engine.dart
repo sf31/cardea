@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:cardea/data/sync/first_sync.dart';
 import 'package:cardea/data/sync/live_connection.dart';
 import 'package:cardea/data/sync/server_info.dart';
 import 'package:cardea/data/sync/sync_api.dart';
@@ -292,10 +293,42 @@ class SyncEngine with ChangeNotifier {
       return false;
     }
     needsChoice = const {};
-    await store.completeFirstSync(snapshot, upload: upload);
+    await store.completeFirstSync(snapshot, {
+      for (final entity in upload)
+        entity: FirstSyncPlan.uploadAll(
+          (await store.localEntities(entity)).keys,
+        ),
+    });
     onDataChanged();
     await _upload();
     return true;
+  }
+
+  /// The household's current data, for the first-sync choice.
+  Future<SyncSnapshot> householdData() =>
+      account.authenticated((api, token) => api.getState(token));
+
+  /// Completes a first sync the user decided, then uploads and syncs.
+  /// Collections without a plan take the household's data.
+  Future<void> completeFirstSync(
+    SyncSnapshot snapshot,
+    Map<SyncEntity, FirstSyncPlan> plans,
+  ) {
+    return _serial(() async {
+      await store.completeFirstSync(snapshot, plans);
+      needsChoice = const {};
+      onDataChanged();
+      _setStatus(SyncStatus.connecting);
+      try {
+        await _upload();
+        await _resync();
+        await _refreshRefused();
+        _setStatus(SyncStatus.upToDate);
+      } catch (_) {
+        // Saved and queued: the next connection finishes the upload.
+        _dropConnection();
+      }
+    });
   }
 
   Future<void> _resync() async {

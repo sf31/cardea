@@ -797,5 +797,95 @@
     "settingsImportConfirmSyncedBody": "This device syncs with your household. Importing this file replaces the cards and shopping list on every household device.",
     "@settingsImportConfirmSyncedBody": {
         "description": "Import confirmation while sync is on"
+    },
+    "firstSyncTitle": "Combine your data",
+    "@firstSyncTitle": {
+        "description": "Title of the first-sync choice screen"
+    },
+    "firstSyncBody": "This device and your household both have data. Choose what to do for each list. Nothing changes until you continue.",
+    "@firstSyncBody": {
+        "description": "Intro of the first-sync choice screen"
+    },
+    "firstSyncCounts": "On this device: {local} · In the household: {household}",
+    "@firstSyncCounts": {
+        "description": "Counts per side",
+        "placeholders": {
+            "local": {
+                "type": "int",
+                "example": "4"
+            },
+            "household": {
+                "type": "int",
+                "example": "12"
+            }
+        }
+    },
+    "firstSyncMerge": "Merge",
+    "@firstSyncMerge": {
+        "description": "Merge choice"
+    },
+    "firstSyncMergeCards": "Add this device's cards that the household doesn't have. Identical cards are kept once.",
+    "@firstSyncMergeCards": {
+        "description": "Explains merging cards"
+    },
+    "firstSyncMergeItems": "Add this device's items that the household doesn't have. Items with the same name are kept once, and stay on the list if either copy still needs buying.",
+    "@firstSyncMergeItems": {
+        "description": "Explains merging items"
+    },
+    "firstSyncUseHousehold": "Use household data",
+    "@firstSyncUseHousehold": {
+        "description": "Use household choice"
+    },
+    "firstSyncUseHouseholdBody": "Remove this device's copy and use the household's.",
+    "@firstSyncUseHouseholdBody": {
+        "description": "Explains using household data"
+    },
+    "firstSyncSimilarCards": "Looks like this household card:\n{cards}",
+    "@firstSyncSimilarCards": {
+        "description": "Lists household cards similar to a local card",
+        "placeholders": {
+            "cards": {
+                "type": "String",
+                "example": "Coop · 123"
+            }
+        }
+    },
+    "firstSyncAddCard": "Add mine too",
+    "@firstSyncAddCard": {
+        "description": "Adds the local card as a separate card"
+    },
+    "firstSyncEditCard": "Edit, then add",
+    "@firstSyncEditCard": {
+        "description": "Opens the card editor before adding"
+    },
+    "firstSyncDiscardCard": "Discard mine",
+    "@firstSyncDiscardCard": {
+        "description": "Removes the local copy"
+    },
+    "firstSyncDecideCards": "Choose what to do with each similar card first.",
+    "@firstSyncDecideCards": {
+        "description": "Shown while card decisions are missing"
+    },
+    "firstSyncRemoveTitle": "Remove data from this device?",
+    "@firstSyncRemoveTitle": {
+        "description": "Title of the removal confirmation"
+    },
+    "firstSyncRemoveBody": "{cards} cards and {items} items will be removed from this device. This can't be undone.",
+    "@firstSyncRemoveBody": {
+        "description": "Body of the removal confirmation",
+        "placeholders": {
+            "cards": {
+                "type": "int",
+                "example": "2"
+            },
+            "items": {
+                "type": "int",
+                "example": "5"
+            }
+        }
+    },
+    "firstSyncRemoveBtn": "Remove and continue",
+    "@firstSyncRemoveBtn": {
+        "description": "Confirms local removal"
     }
 }

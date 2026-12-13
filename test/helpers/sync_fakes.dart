@@ -1,6 +1,8 @@
 import 'package:cardea/data/sync/server_info.dart';
 import 'package:cardea/data/sync/sync_api.dart';
+import 'package:cardea/data/sync/first_sync.dart';
 import 'package:cardea/data/sync/sync_models.dart';
+import 'package:cardea/data/sync/sync_store.dart';
 import 'package:cardea/data/sync/sync_session.dart';
 import 'package:cardea/l10n/app_localizations.dart';
 import 'package:cardea/ui/sync/sync_account.viewmodel.dart';
@@ -158,6 +160,39 @@ class FakeSyncEngine extends ChangeNotifier implements SyncEngine {
   List<(SyncEntity, String, String?)> refused = const [];
   @override
   Set<SyncEntity> needsChoice = const {};
+
+  /// For the first-sync screen.
+  SyncSnapshot? household;
+  Map<SyncEntity, Map<String, EntityFields>> local = const {};
+  Map<SyncEntity, FirstSyncPlan>? completedPlans;
+
+  @override
+  SyncStore get store => _FakeStore(this);
+
+  @override
+  Future<SyncSnapshot> householdData() async => household!;
+
+  @override
+  Future<void> completeFirstSync(
+    SyncSnapshot snapshot,
+    Map<SyncEntity, FirstSyncPlan> plans,
+  ) async {
+    completedPlans = plans;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeStore implements SyncStore {
+  _FakeStore(this.engine);
+
+  final FakeSyncEngine engine;
+
+  @override
+  Future<Map<String, EntityFields>> localEntities(SyncEntity entity) async =>
+      engine.local[entity] ?? const {};
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cardea/data/models/shopping_item.model.dart';
 import 'package:cardea/data/repositories/shopping_item.repository.dart';
 import 'package:cardea/data/services/database.service.dart';
+import 'package:cardea/data/sync/first_sync.dart';
 import 'package:cardea/data/sync/live_connection.dart';
 import 'package:cardea/data/sync/sync_api.dart';
 import 'package:cardea/data/sync/sync_models.dart';
@@ -250,6 +251,33 @@ void main() {
     expect(await names(), ['Bread']);
     expect(server.received, isEmpty);
     expect(await store.installedRevision(), isNull);
+  });
+
+  test('a merge chosen by the user is saved, uploaded and synced', () async {
+    server.items[milkId] = milk();
+    server.revision = 2;
+    await items.create(ShoppingItem(id: 'local-milk', name: 'milk'));
+    await items.create(ShoppingItem(id: breadId, name: 'Bread'));
+    final sync = startEngine();
+    await join();
+    await until(() => sync.status == SyncStatus.needsChoice);
+
+    final household = await sync.householdData();
+    final local = await store.localEntities(SyncEntity.item);
+    await sync.completeFirstSync(household, {
+      SyncEntity.item: planItems(local, household.items, FirstSyncChoice.merge),
+    });
+
+    await until(() => sync.status == SyncStatus.upToDate);
+    expect(sync.needsChoice, isEmpty);
+    expect(server.items.values.map((f) => f['name']).toSet(), {
+      'Milk',
+      'Bread',
+    });
+    expect(server.items.containsKey(breadId), isFalse);
+    final rows = await items.getAll();
+    expect(rows.map((i) => i.id).toSet(), server.items.keys.toSet());
+    expect(await store.pendingEdits(), isEmpty);
   });
 
   test('follows live changes and uploads local ones', () async {

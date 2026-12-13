@@ -195,5 +195,21 @@
     "syncRefusedInvalid": "Il server non ha accettato questi dati.",
     "syncDiscardBtn": "Usa la versione della famiglia",
     "syncDeletedEntry": "Elemento eliminato",
-    "settingsImportConfirmSyncedBody": "Questo dispositivo è sincronizzato con la tua famiglia. Importare questo file sostituirà le carte e la lista della spesa su tutti i dispositivi della famiglia."
+    "settingsImportConfirmSyncedBody": "Questo dispositivo è sincronizzato con la tua famiglia. Importare questo file sostituirà le carte e la lista della spesa su tutti i dispositivi della famiglia.",
+    "firstSyncTitle": "Unisci i tuoi dati",
+    "firstSyncBody": "Sia questo dispositivo sia la tua famiglia hanno dei dati. Scegli cosa fare per ciascun elenco. Non cambia nulla finché non continui.",
+    "firstSyncCounts": "Su questo dispositivo: {local} · Nella famiglia: {household}",
+    "firstSyncMerge": "Unisci",
+    "firstSyncMergeCards": "Aggiungi le carte di questo dispositivo che la famiglia non ha. Le carte identiche vengono tenute una volta sola.",
+    "firstSyncMergeItems": "Aggiungi gli articoli di questo dispositivo che la famiglia non ha. Gli articoli con lo stesso nome vengono tenuti una volta sola e restano da comprare se lo è almeno una copia.",
+    "firstSyncUseHousehold": "Usa i dati della famiglia",
+    "firstSyncUseHouseholdBody": "Rimuovi la copia di questo dispositivo e usa quella della famiglia.",
+    "firstSyncSimilarCards": "Somiglia a questa carta della famiglia:\n{cards}",
+    "firstSyncAddCard": "Aggiungi anche la mia",
+    "firstSyncEditCard": "Modifica e aggiungi",
+    "firstSyncDiscardCard": "Scarta la mia",
+    "firstSyncDecideCards": "Prima scegli cosa fare con ogni carta simile.",
+    "firstSyncRemoveTitle": "Rimuovere dati da questo dispositivo?",
+    "firstSyncRemoveBody": "{cards} carte e {items} articoli verranno rimossi da questo dispositivo. L'operazione non può essere annullata.",
+    "firstSyncRemoveBtn": "Rimuovi e continua"
 }
