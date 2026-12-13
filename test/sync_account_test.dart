@@ -135,6 +135,8 @@ void main() {
       ),
     );
     expect(account.session?.email, 'family@example.com');
+    expect(account.takeRegistration(), isTrue);
+    expect(account.takeRegistration(), isFalse);
     expect(find.text('Sign out'), findsOneWidget);
     expect(find.text('Kitchen tablet'), findsOneWidget);
   });
@@ -165,6 +167,22 @@ void main() {
       'createAccount family@example.com household1 Android phone',
     ]);
     expect(account.session, isNotNull);
+    expect(account.takeRegistration(), isTrue);
+  });
+
+  testWidgets('signing in cannot seed an empty household', (tester) async {
+    final account = await loadedAccount(FakeSyncApi());
+    await pumpApp(tester, account, const SyncPage());
+    await openFromSyncPage(
+      tester,
+      SyncSignInPage(serverUrl: serverUrl, info: info()),
+    );
+    await enter(tester, 'Email', 'family@example.com');
+    await enter(tester, 'Password', 'household1');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    expect(account.session, isNotNull);
+    expect(account.takeRegistration(), isFalse);
   });
 
   testWidgets('shows sign-in errors and keeps the device signed out', (

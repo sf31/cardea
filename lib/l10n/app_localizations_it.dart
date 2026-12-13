@@ -630,7 +630,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get firstSyncReviewChanged =>
-      'I dati della famiglia sono cambiati. Controlla i dati aggiornati prima di continuare.';
+      'I dati sono cambiati durante la verifica. Controlla i dati aggiornati prima di continuare.';
 
   @override
   String get firstSyncImportBody =>
@@ -641,7 +641,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get firstSyncBody =>
-      'Sia questo dispositivo sia la tua famiglia hanno dei dati. Scegli cosa fare per ciascun elenco. Non cambia nulla finché non continui.';
+      'Scegli cosa fare con i dati su questo dispositivo. Unendoli potresti ripristinare elementi già eliminati dalla famiglia. Non cambia nulla finché non continui.';
 
   @override
   String firstSyncCounts(int local, int household) {

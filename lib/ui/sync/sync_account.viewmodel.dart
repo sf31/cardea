@@ -17,6 +17,7 @@ class SyncAccountViewModel with ChangeNotifier {
   final Future<void> Function()? _onUnlinked;
 
   SyncSession? _session;
+  bool _justRegistered = false;
   bool isLoading = true;
 
   /// Set when the server ended the session, until the user links again.
@@ -34,7 +35,16 @@ class SyncAccountViewModel with ChangeNotifier {
 
   SyncSession? get session => _session;
 
+  /// Only the first connection after successful registration can seed a
+  /// household. Restoring a saved session never grants this permission.
+  bool takeRegistration() {
+    final registered = _justRegistered;
+    _justRegistered = false;
+    return registered;
+  }
+
   Future<void> load() async {
+    _justRegistered = false;
     isLoading = true;
     notifyListeners();
     _session = await _store.load();
@@ -48,6 +58,7 @@ class SyncAccountViewModel with ChangeNotifier {
     required SessionGrant grant,
     required String deviceName,
     String? email,
+    bool createdHousehold = false,
   }) async {
     final session = SyncSession(
       serverUrl: serverUrl,
@@ -58,6 +69,7 @@ class SyncAccountViewModel with ChangeNotifier {
     );
     await _store.save(session);
     _session = session;
+    _justRegistered = createdHousehold;
     sessionEnd = null;
     notifyListeners();
   }
@@ -118,6 +130,7 @@ class SyncAccountViewModel with ChangeNotifier {
     await _store.clear();
     await _onUnlinked?.call();
     _session = null;
+    _justRegistered = false;
     sessionEnd = reason;
     notifyListeners();
   }
@@ -144,6 +157,7 @@ class SyncAccountViewModel with ChangeNotifier {
     await _store.clear();
     await _onUnlinked?.call();
     _session = null;
+    _justRegistered = false;
     sessionEnd = null;
     notifyListeners();
   }

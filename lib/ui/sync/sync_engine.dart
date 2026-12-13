@@ -9,6 +9,7 @@ import 'package:cardea/data/sync/sync_api.dart';
 import 'package:cardea/data/sync/sync_models.dart';
 import 'package:cardea/data/sync/sync_store.dart';
 import 'package:cardea/ui/sync/sync_account.viewmodel.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/widgets.dart';
 
 enum SyncStatus {
@@ -144,6 +145,7 @@ class SyncEngine with ChangeNotifier {
       while (generation == _generation) {
         final session = account.session;
         if (session == null) return;
+        final justRegistered = account.takeRegistration();
         Duration? delay;
         _setStatus(SyncStatus.connecting);
 
@@ -181,7 +183,10 @@ class SyncEngine with ChangeNotifier {
 
           if (ready.isCompleted) {
             // Live events wait in the chain behind the full sync.
-            await _serial(_fullSync);
+            await _serial(() async {
+              if (generation != _generation || closed.isCompleted) return;
+              await _fullSync(justRegistered: justRegistered);
+            });
             attempt = 0;
             await closed.future;
           }
@@ -207,6 +212,7 @@ class SyncEngine with ChangeNotifier {
           // Network failures and timeouts: reconnect below.
         }
 
+        if (generation != _generation) return;
         final live = _live;
         _live = null;
         unawaited(live?.close());
@@ -286,7 +292,7 @@ class SyncEngine with ChangeNotifier {
 
   void _dropConnection() => unawaited(_live?.close());
 
-  Future<void> _fullSync() async {
+  Future<void> _fullSync({required bool justRegistered}) async {
     final imports = await store.pendingImports();
     if (await store.installedRevision() == null) {
       if (imports.isNotEmpty) {
@@ -294,7 +300,7 @@ class SyncEngine with ChangeNotifier {
         _setStatus(SyncStatus.needsChoice);
         return;
       }
-      if (!await _firstSync()) return;
+      if (!await _firstSync(justRegistered: justRegistered)) return;
     } else {
       await _upload();
     }
@@ -304,37 +310,54 @@ class SyncEngine with ChangeNotifier {
     _setStatus(imports.isEmpty ? SyncStatus.upToDate : SyncStatus.needsChoice);
   }
 
-  /// Fetches household data before uploading anything. Returns `false`
-  /// when both sides have data in a collection, which needs the user.
-  Future<bool> _firstSync() async {
-    final snapshot = await account.authenticated(
-      (api, token) => api.getState(token),
-    );
-    final local = await store.localCollectionsWithData();
-    final upload = <SyncEntity>{};
-    final choice = <SyncEntity>{};
-    for (final entity in SyncEntity.values) {
-      if (!local.contains(entity)) continue;
-      if (snapshot.of(entity).isEmpty) {
-        upload.add(entity);
-      } else {
-        choice.add(entity);
+  /// An empty collection may have been deliberately cleared. Only this
+  /// device's fresh registration can seed an untouched household.
+  Future<bool> _firstSync({required bool justRegistered}) async {
+    final generation = _generation;
+    final snapshot = await householdData();
+    final local = await store.reviewData();
+    final populated = {
+      for (final entry in local.entries)
+        if (entry.value.isNotEmpty) entry.key,
+    };
+    if (generation != _generation) return false;
+    if (populated.isNotEmpty) {
+      final canSeed =
+          justRegistered &&
+          snapshot.revision == 0 &&
+          snapshot.cards.isEmpty &&
+          snapshot.items.isEmpty;
+      if (!canSeed || !await _unchanged(snapshot)) {
+        if (generation != _generation) return false;
+        needsChoice = populated;
+        _setStatus(SyncStatus.needsChoice);
+        return false;
       }
     }
-    if (choice.isNotEmpty) {
-      needsChoice = choice;
-      _setStatus(SyncStatus.needsChoice);
-      return false;
-    }
+    if (generation != _generation) return false;
     needsChoice = const {};
     await store.completeFirstSync(snapshot, {
-      for (final entity in upload)
-        entity: FirstSyncPlan.uploadAll(
-          (await store.localEntities(entity)).keys,
-        ),
-    });
+      for (final entity in populated)
+        entity: FirstSyncPlan.uploadAll(local[entity]!.keys),
+    }, expectedLocal: local);
     onDataChanged();
     await _upload();
+    return true;
+  }
+
+  Future<bool> _unchanged(SyncSnapshot snapshot) async {
+    final latest = await householdData();
+    if (latest.revision != snapshot.revision) return false;
+    // A server restore can reuse a revision. Compare the data already
+    // returned by the snapshot request before trusting the review.
+    for (final entity in SyncEntity.values) {
+      final before = snapshot.of(entity);
+      final after = latest.of(entity);
+      if (before.length != after.length ||
+          before.entries.any((e) => !mapEquals(e.value, after[e.key]))) {
+        return false;
+      }
+    }
     return true;
   }
 
@@ -343,22 +366,25 @@ class SyncEngine with ChangeNotifier {
       account.authenticated((api, token) => api.getState(token));
 
   /// Completes a first sync the user decided, then uploads and syncs.
-  /// Collections without a plan take the household's data.
+  /// Only empty, non-imported collections can omit a plan.
   Future<void> completeFirstSync(
     SyncSnapshot snapshot,
-    Map<SyncEntity, FirstSyncPlan> plans,
-  ) {
+    Map<SyncEntity, FirstSyncPlan> plans, {
+    required FirstSyncLocal expectedLocal,
+  }) {
+    final session = account.session;
     return _serial(() async {
-      if (account.session == null) {
-        throw const SyncApiException('unauthenticated');
+      if (session == null ||
+          account.session != session ||
+          !await _unchanged(snapshot) ||
+          account.session != session) {
+        throw const FirstSyncReviewChanged();
       }
-      if ((await store.pendingImports()).isNotEmpty) {
-        final latest = await householdData();
-        if (latest.revision != snapshot.revision) {
-          throw const SyncApiException('review_changed');
-        }
-      }
-      await store.completeFirstSync(snapshot, plans);
+      await store.completeFirstSync(
+        snapshot,
+        plans,
+        expectedLocal: expectedLocal,
+      );
       needsChoice = const {};
       onDataChanged();
       _setStatus(SyncStatus.connecting);

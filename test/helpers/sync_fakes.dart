@@ -233,8 +233,9 @@ class FakeSyncEngine extends ChangeNotifier implements SyncEngine {
   @override
   Future<void> completeFirstSync(
     SyncSnapshot snapshot,
-    Map<SyncEntity, FirstSyncPlan> plans,
-  ) async {
+    Map<SyncEntity, FirstSyncPlan> plans, {
+    required FirstSyncLocal expectedLocal,
+  }) async {
     completedPlans = plans;
   }
 
@@ -252,12 +253,11 @@ class _FakeStore implements SyncStore {
       engine.imports;
 
   @override
-  Future<int?> installedRevision([DatabaseExecutor? executor]) async =>
-      engine.imports.isEmpty ? null : engine.household?.revision;
-
-  @override
-  Future<Map<String, EntityFields>> localEntities(SyncEntity entity) async =>
-      engine.local[entity] ?? const {};
+  Future<FirstSyncLocal> reviewData() async => {
+    for (final entity
+        in engine.imports.isEmpty ? SyncEntity.values : engine.imports)
+      entity: engine.local[entity] ?? const {},
+  };
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

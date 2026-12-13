@@ -216,7 +216,7 @@ void main() {
         expect(await cards.getAll(), isEmpty);
         await store.completeFirstSync(snapshot(2, cards: {coopId: coop()}), {
           SyncEntity.card: const FirstSyncPlan(),
-        });
+        }, expectedLocal: await store.reviewData());
         expect((await cards.getAll()).single.name, 'Coop');
         expect(await itemNames(), ['Bread', 'Milk']);
         expect((await store.pendingEdits()).single.editId, edits.last.editId);
@@ -240,7 +240,7 @@ void main() {
             import: {coopId},
             drafts: {coopId: coop(name: 'New')},
           ),
-        });
+        }, expectedLocal: await store.reviewData());
         final change = (await store.pendingEdits()).single;
         expect(change.entityId, isNot(coopId));
         expect(change.fields!['name'], 'New');
@@ -269,7 +269,7 @@ void main() {
           household.items,
           FirstSyncChoice.merge,
         ),
-      });
+      }, expectedLocal: await store.reviewData());
       expect((await itemById(milkId)).name, 'Milk');
       expect((await itemById(breadId)).name, 'Bread');
       expect(await store.pendingEdits(), isEmpty);

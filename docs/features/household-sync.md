@@ -30,9 +30,15 @@ and shopping items. Apply the same rules when rejoining after disconnection.
 | Has data | Just created by this device and still empty | Upload local entries as new copies. |
 | Has data | Existing, including a collection emptied by deletion | Ask whether to merge or use household data. |
 
-An empty collection alone cannot establish that the account is new. If
-creation is uncertain, ask. Explain that importing old entries can bring
-back previously deleted content. Never replace the entire household on join.
+Only the first connection after successful registration can upload
+automatically. Both household collections must still be empty at revision
+zero. Sign-in, invitations, recovery and restored sessions require review
+when local data exists. After interruption before the local commit, ask
+again. After commit, resume the queued edits with their original IDs.
+
+For a populated local collection and an empty household collection, leave
+both choices unselected. Warn that merging can bring back previously
+deleted content. Never replace the entire household on join.
 
 **Merge** preserves household cards and imports unrelated local entries.
 **Use household data** replaces the local collection with the household
@@ -112,9 +118,10 @@ new household.
 ## Implementation gaps
 
 - The current build requires a server address. The official service is planned.
-- Outside backup import, empty household collections still trigger automatic
-  upload. Import review rechecks the household revision. General first-sync
-  preview revalidation and duplicate counts need work.
+- First sync checks the latest household snapshot before applying decisions
+  and verifies local data in the same transaction as the changes. V1 cannot
+  prevent a concurrent household edit between that check and upload.
+  Duplicate consolidation counts still need work.
 - The current status can say **Up to date** with refused work. Discarding
   a refused creation can remove the only copy without confirmation. Shared
   deletion warnings, completed-item selection and sign-out warnings need work.

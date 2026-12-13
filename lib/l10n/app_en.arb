@@ -800,13 +800,13 @@
     },
     "settingsImportUnsent": "Unsynced changes in these collections will be lost. Cancel and export a copy first to keep them.",
     "settingsImportPending": "Imported on this device. Open Settings → Sync when online to combine your data.",
-    "firstSyncReviewChanged": "Household data changed. Review the updated data before continuing.",
+    "firstSyncReviewChanged": "The data changed during review. Check the latest data before continuing.",
     "firstSyncImportBody": "Choose how to combine your import with household data. Merging can bring back previously deleted entries. If you leave now, the import stays on this device for later review.",
     "firstSyncTitle": "Combine your data",
     "@firstSyncTitle": {
         "description": "Title of the first-sync choice screen"
     },
-    "firstSyncBody": "This device and your household both have data. Choose what to do for each list. Nothing changes until you continue.",
+    "firstSyncBody": "Choose what to do with the data on this device. Merging can bring back entries the household previously deleted. Nothing changes until you continue.",
     "@firstSyncBody": {
         "description": "Intro of the first-sync choice screen"
     },

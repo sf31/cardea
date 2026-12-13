@@ -281,6 +281,16 @@ class SyncStore {
     };
   }
 
+  /// Before the first snapshot, review both collections. Subsequent
+  /// imports leave unrelated collections under normal sync.
+  Future<FirstSyncLocal> reviewData() async {
+    final scope =
+        await installedRevision() == null
+            ? SyncEntity.values
+            : await pendingImports();
+    return {for (final entity in scope) entity: await localEntities(entity)};
+  }
+
   /// Completes the first sync after joining: applies a [FirstSyncPlan] per
   /// collection to the local data, queues its uploads and installs
   /// [snapshot], all in one transaction. Imported entries get fresh IDs
@@ -290,21 +300,34 @@ class SyncStore {
   /// reconciled, leaving unrelated edits in the queue.
   Future<void> completeFirstSync(
     SyncSnapshot snapshot,
-    Map<SyncEntity, FirstSyncPlan> plans,
-  ) {
+    Map<SyncEntity, FirstSyncPlan> plans, {
+    required FirstSyncLocal expectedLocal,
+  }) {
     return db.transaction((txn) async {
       final imports = await pendingImports(txn);
-      if (!plans.keys.toSet().containsAll(imports)) {
-        throw StateError('Missing import decision.');
-      }
       final scope =
           await installedRevision(txn) == null ? SyncEntity.values : imports;
+      if (!setEquals(scope.toSet(), expectedLocal.keys.toSet())) {
+        throw const FirstSyncReviewChanged();
+      }
       for (final entity in scope) {
+        final expected = expectedLocal[entity]!;
+        if ((expected.isNotEmpty || imports.contains(entity)) &&
+            !plans.containsKey(entity)) {
+          throw const FirstSyncReviewChanged();
+        }
         final plan = plans[entity] ?? const FirstSyncPlan();
         final table = _tableOf(entity);
         // Rebuild in one transaction. Imported and household IDs can
         // overlap or even be swapped between two matching entries.
         final rows = await txn.query(table);
+        if (rows.length != expected.length ||
+            rows.any(
+              (row) =>
+                  !mapEquals(expected[row['id']], _fieldsOfRow(entity, row)),
+            )) {
+          throw const FirstSyncReviewChanged();
+        }
         await txn.delete(table);
         final taken = <String>{};
         for (final row in rows) {

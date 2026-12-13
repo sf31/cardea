@@ -208,8 +208,12 @@ void main() {
     return created;
   }
 
-  Future<void> join() =>
-      account.signedIn(serverUrl: serverUrl, grant: grant, deviceName: 'Phone');
+  Future<void> join({bool createdHousehold = false}) => account.signedIn(
+    serverUrl: serverUrl,
+    grant: grant,
+    deviceName: 'Phone',
+    createdHousehold: createdHousehold,
+  );
 
   Future<List<String>> names() async =>
       (await items.getAll()).map((item) => item.name).toList()..sort();
@@ -314,7 +318,7 @@ void main() {
             household.items,
             FirstSyncChoice.merge,
           ),
-        });
+        }, expectedLocal: await store.reviewData());
         expect(await names(), ['Bread', 'Changed', 'Cheese']);
         expect(server.received, hasLength(2));
         expect(
@@ -354,8 +358,8 @@ void main() {
         await expectLater(
           sync.completeFirstSync(stale, {
             SyncEntity.item: const FirstSyncPlan(),
-          }),
-          throwsA(isA<SyncApiException>()),
+          }, expectedLocal: await store.reviewData()),
+          throwsA(isA<FirstSyncReviewChanged>()),
         );
         expect(await names(), ['Bread']);
         expect(await store.pendingImports(), {SyncEntity.item});
@@ -384,7 +388,7 @@ void main() {
         };
         await sync.completeFirstSync(server.snapshot(), {
           SyncEntity.item: FirstSyncPlan.uploadAll([breadId]),
-        });
+        }, expectedLocal: await store.reviewData());
         await until(() => sync.status == SyncStatus.upToDate);
         expect(server.received.single.editId, attemptedId);
         expect(server.items, hasLength(1));
@@ -409,7 +413,7 @@ void main() {
   test('a new household takes local data under fresh IDs', () async {
     await items.create(ShoppingItem(id: breadId, name: 'Bread'));
     final sync = startEngine();
-    await join();
+    await join(createdHousehold: true);
 
     await until(() => sync.status == SyncStatus.upToDate);
     expect(server.items.values.single['name'], 'Bread');
@@ -418,6 +422,195 @@ void main() {
     expect((await items.getAll()).single.id, uploadedId);
     await until(() => server.revision == 1);
     expect(await store.pendingEdits(), isEmpty);
+  });
+
+  group('existing or uncertain household', () {
+    setUp(() async {
+      await items.create(ShoppingItem(id: breadId, name: 'Bread'));
+    });
+
+    Future<void> expectReview(SyncEngine sync) async {
+      await until(() => sync.status == SyncStatus.needsChoice);
+      expect(sync.needsChoice, {SyncEntity.item});
+      expect(await names(), ['Bread']);
+      expect(server.received, isEmpty);
+      expect(await store.pendingEdits(), isEmpty);
+      expect(await store.installedRevision(), isNull);
+    }
+
+    test(
+      'revision zero alone does not authorize an upload, even after reconnect',
+      () async {
+        final sync = startEngine();
+        await join();
+        await expectReview(sync);
+        server.lives.single.serverClose(1006);
+        await until(() => server.lives.length == 2);
+        await expectReview(sync);
+      },
+    );
+
+    test(
+      'rejoining after deletion cannot silently restore old entries',
+      () async {
+        server.deleted.add(breadId);
+        server.revision = 8;
+        final sync = startEngine();
+        await join();
+        await expectReview(sync);
+        final local = await store.reviewData();
+        await sync.completeFirstSync(server.snapshot(), {
+          SyncEntity.item: planItems(
+            local[SyncEntity.item]!,
+            server.items,
+            FirstSyncChoice.household,
+          ),
+        }, expectedLocal: local);
+        expect(await names(), isEmpty);
+        expect(server.received, isEmpty);
+        expect(await store.installedRevision(), 8);
+      },
+    );
+
+    test(
+      'explicit merge can bring back a deleted item under a fresh ID',
+      () async {
+        server.deleted.add(breadId);
+        server.revision = 8;
+        final sync = startEngine();
+        await join();
+        await expectReview(sync);
+        final local = await store.reviewData();
+        await sync.completeFirstSync(server.snapshot(), {
+          SyncEntity.item: planItems(
+            local[SyncEntity.item]!,
+            server.items,
+            FirstSyncChoice.merge,
+          ),
+        }, expectedLocal: local);
+        expect(server.received.single.entityId, isNot(breadId));
+        expect(server.items.values.single['name'], 'Bread');
+      },
+    );
+
+    test(
+      'reloading a saved registration loses automatic upload permission',
+      () async {
+        await join(createdHousehold: true);
+        await account.load();
+        await expectReview(startEngine());
+      },
+    );
+
+    test('a failed first download cannot auto-upload on retry', () async {
+      var first = true;
+      api.onGetState = () async {
+        if (first) {
+          first = false;
+          throw const SyncApiException(SyncApiException.unreachable);
+        }
+        return server.snapshot();
+      };
+      final sync = startEngine();
+      await join(createdHousehold: true);
+      await expectReview(sync);
+      expect(waits, isNotEmpty);
+    });
+
+    test(
+      'registration cannot seed a collection already cleared on another device',
+      () async {
+        server.revision = 2;
+        final sync = startEngine();
+        await join(createdHousehold: true);
+        await expectReview(sync);
+      },
+    );
+
+    test(
+      'a concurrent change stops automatic upload before the local commit',
+      () async {
+        var reads = 0;
+        api.onGetState = () async {
+          if (++reads == 2) server.otherDevice(milkId, milk());
+          return server.snapshot();
+        };
+        final sync = startEngine();
+        await join(createdHousehold: true);
+        await expectReview(sync);
+        expect(server.items.keys, [milkId]);
+      },
+    );
+
+    test('a reused revision cannot hide a changed household', () async {
+      final sync = startEngine();
+      await join();
+      await expectReview(sync);
+      final reviewed = await sync.householdData();
+      final local = await store.reviewData();
+      server.items[milkId] = milk();
+      await expectLater(
+        sync.completeFirstSync(reviewed, {
+          SyncEntity.item: const FirstSyncPlan(),
+        }, expectedLocal: local),
+        throwsA(isA<FirstSyncReviewChanged>()),
+      );
+      await expectReview(sync);
+    });
+
+    test(
+      'a missing decision cannot implicitly clear a local collection',
+      () async {
+        final sync = startEngine();
+        await join();
+        await expectReview(sync);
+        await expectLater(
+          sync.completeFirstSync(
+            server.snapshot(),
+            {},
+            expectedLocal: await store.reviewData(),
+          ),
+          throwsA(isA<FirstSyncReviewChanged>()),
+        );
+        await expectReview(sync);
+      },
+    );
+
+    test('a household change invalidates a removal decision', () async {
+      final sync = startEngine();
+      await join();
+      await expectReview(sync);
+      final reviewed = await sync.householdData();
+      final local = await store.reviewData();
+      server.otherDevice(milkId, milk());
+      await expectLater(
+        sync.completeFirstSync(reviewed, {
+          SyncEntity.item: const FirstSyncPlan(),
+        }, expectedLocal: local),
+        throwsA(isA<FirstSyncReviewChanged>()),
+      );
+      await expectReview(sync);
+    });
+
+    test(
+      'a local change during review cannot be discarded by a stale plan',
+      () async {
+        final sync = startEngine();
+        await join();
+        await expectReview(sync);
+        final reviewed = await store.reviewData();
+        await items.update(ShoppingItem(id: breadId, name: 'Rye bread'));
+        await expectLater(
+          sync.completeFirstSync(server.snapshot(), {
+            SyncEntity.item: const FirstSyncPlan(),
+          }, expectedLocal: reviewed),
+          throwsA(isA<FirstSyncReviewChanged>()),
+        );
+        expect(await names(), ['Rye bread']);
+        expect(await store.installedRevision(), isNull);
+        expect(server.received, isEmpty);
+      },
+    );
   });
 
   test('data on both sides waits for the user', () async {
@@ -446,7 +639,7 @@ void main() {
     final local = await store.localEntities(SyncEntity.item);
     await sync.completeFirstSync(household, {
       SyncEntity.item: planItems(local, household.items, FirstSyncChoice.merge),
-    });
+    }, expectedLocal: await store.reviewData());
 
     await until(() => sync.status == SyncStatus.upToDate);
     expect(sync.needsChoice, isEmpty);

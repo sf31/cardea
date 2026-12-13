@@ -23,6 +23,7 @@ EntityFields card(String name, String barcode) => {
 Future<FakeSyncEngine> showPage(
   WidgetTester tester, {
   Set<SyncEntity> imports = const {},
+  bool emptyList = false,
 }) async {
   // Tall enough that the whole choice list is built.
   await tester.binding.setSurfaceSize(const Size(800, 2400));
@@ -33,7 +34,7 @@ Future<FakeSyncEngine> showPage(
         ..household = SyncSnapshot(
           revision: 3,
           cards: {'hCoop': card('Coop', '1'), 'hConad': card('Conad', '2')},
-          items: {'hMilk': item('Milk', completedAt: 5)},
+          items: emptyList ? {} : {'hMilk': item('Milk', completedAt: 5)},
         )
         ..local = {
           SyncEntity.card: {
@@ -78,6 +79,36 @@ Future<void> tapContinue(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets(
+    'an empty household list requires a choice and confirms removal',
+    (tester) async {
+      final engine = await showPage(tester, emptyList: true);
+      expect(find.textContaining('previously deleted'), findsOneWidget);
+      expect(
+        find.text('On this device: 2 · In the household: 0'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Add mine too'));
+      await tester.pumpAndSettle();
+      final button = find.widgetWithText(FilledButton, 'Continue');
+      expect(tester.widget<FilledButton>(button).onPressed, isNull);
+      await tester.tap(find.text('Use household data').last);
+      await tester.pumpAndSettle();
+      await tapContinue(tester);
+      expect(find.textContaining('0 cards and 2 items'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(engine.completedPlans, isNull);
+      await tester.tap(find.text('Merge').last);
+      await tester.pumpAndSettle();
+      await tapContinue(tester);
+      expect(engine.completedPlans![SyncEntity.item]!.import, {
+        'lMilk',
+        'lBread',
+      });
+    },
+  );
+
   testWidgets('partial import offers only the selected collection', (
     tester,
   ) async {

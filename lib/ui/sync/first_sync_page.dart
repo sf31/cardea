@@ -11,8 +11,7 @@ import 'package:cardea/ui/sync/sync_forms.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Asks how to combine this device's data with the household's when both
-/// have some. Nothing changes until the user confirms.
+/// Reviews local data before sharing it with an existing household.
 class FirstSyncPage extends StatefulWidget {
   const FirstSyncPage({super.key});
 
@@ -22,11 +21,12 @@ class FirstSyncPage extends StatefulWidget {
 
 class _FirstSyncPageState extends State<FirstSyncPage> {
   SyncSnapshot? _household;
-  Map<SyncEntity, Map<String, EntityFields>> _local = const {};
+  FirstSyncLocal _local = const {};
   CardAnalysis? _cards;
   Set<SyncEntity> _imports = const {};
   final _choices = <SyncEntity, FirstSyncChoice>{};
   final _drafts = <String, LoyaltyCard>{};
+  final _draftFields = <String, EntityFields>{};
   final _decisions = <String, ConflictDecision>{};
   String? _error;
   bool _busy = true;
@@ -46,6 +46,7 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
       _choices.clear();
       _decisions.clear();
       _drafts.clear();
+      _draftFields.clear();
     });
     try {
       final household = await engine.householdData();
@@ -63,11 +64,7 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
   Future<void> _readLocal(SyncSnapshot household) async {
     final store = context.read<SyncEngine>().store;
     final imports = await store.pendingImports();
-    final scope =
-        await store.installedRevision() == null ? SyncEntity.values : imports;
-    final local = {
-      for (final entity in scope) entity: await store.localEntities(entity),
-    };
+    final local = await store.reviewData();
     final cards = analyzeCards(
       local[SyncEntity.card] ?? const {},
       household.cards,
@@ -77,18 +74,18 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
       _imports = imports;
       _local = local;
       _cards = cards;
-      for (final entity in _needingChoice(household)) {
-        _choices.putIfAbsent(entity, () => FirstSyncChoice.merge);
+      for (final entity in _needingChoice) {
+        if (household.of(entity).isNotEmpty || local[entity]!.isEmpty) {
+          _choices[entity] = FirstSyncChoice.merge;
+        }
       }
     });
   }
 
   /// Imports always need review, even when one side is empty.
-  List<SyncEntity> _needingChoice(SyncSnapshot household) => [
+  List<SyncEntity> get _needingChoice => [
     for (final entity in _local.keys)
-      if (_imports.contains(entity) ||
-          (_local[entity]!.isNotEmpty && household.of(entity).isNotEmpty))
-        entity,
+      if (_imports.contains(entity) || _local[entity]!.isNotEmpty) entity,
   ];
 
   Map<SyncEntity, FirstSyncPlan> _plans(SyncSnapshot household) {
@@ -96,16 +93,14 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
     for (final entity in _local.keys) {
       final local = _local[entity]!;
       final choice = _choices[entity];
-      if (choice == null && household.of(entity).isEmpty) {
-        plans[entity] = FirstSyncPlan.uploadAll(local.keys);
-      } else if (choice != null) {
+      if (choice != null) {
         plans[entity] = switch (entity) {
           SyncEntity.item => planItems(local, household.items, choice),
           SyncEntity.card => planCards(
             _cards!,
             choice,
             _decisions,
-            drafts: {for (final id in _drafts.keys) id: local[id]!},
+            drafts: _draftFields,
           ),
         };
       }
@@ -133,9 +128,11 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
     setState(() {
       _drafts[id] = draft;
       _decisions[id] = ConflictDecision.add;
-      final cards = _local[SyncEntity.card]!;
-      cards[id] = cardVm.repository.syncFields(draft);
-      _cards = analyzeCards(cards, household.cards);
+      _draftFields[id] = cardVm.repository.syncFields(draft);
+      _cards = analyzeCards({
+        ..._local[SyncEntity.card]!,
+        ..._draftFields,
+      }, household.cards);
     });
   }
 
@@ -164,19 +161,18 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
 
     setState(() => _busy = true);
     try {
-      await engine.completeFirstSync(household, plans);
+      await engine.completeFirstSync(household, plans, expectedLocal: _local);
       if (mounted) navigator.pop();
     } catch (error) {
       if (!mounted) return;
       setState(() {
         _busy = false;
         _household = null;
-        _error =
-            error is SyncApiException
-                ? error.code == 'review_changed'
-                    ? l10n.firstSyncReviewChanged
-                    : syncErrorMessage(l10n, error)
-                : l10n.persistenceSaveError;
+        _error = switch (error) {
+          FirstSyncReviewChanged() => l10n.firstSyncReviewChanged,
+          SyncApiException() => syncErrorMessage(l10n, error),
+          _ => l10n.persistenceSaveError,
+        };
       });
     }
   }
@@ -186,6 +182,18 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
     final l10n = AppLocalizations.of(context)!;
     final household = _household;
 
+    if (_busy && household != null) {
+      return PopScope(
+        canPop: false,
+        child: Scaffold(
+          appBar: AppBar(
+            automaticallyImplyLeading: false,
+            title: Text(l10n.firstSyncTitle),
+          ),
+          body: const Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(l10n.firstSyncTitle)),
       body:
@@ -217,11 +225,14 @@ class _FirstSyncPageState extends State<FirstSyncPage> {
                         ? l10n.firstSyncBody
                         : l10n.firstSyncImportBody,
                   ),
-                  for (final entity in _needingChoice(household))
+                  for (final entity in _needingChoice)
                     _collection(context, entity, household),
                   const SizedBox(height: 24),
                   FilledButton(
-                    onPressed: _busy || _undecided ? null : _confirm,
+                    onPressed:
+                        _undecided || _choices.length != _needingChoice.length
+                            ? null
+                            : _confirm,
                     child: Text(l10n.syncContinueBtn),
                   ),
                   if (_undecided)

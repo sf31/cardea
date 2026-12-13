@@ -135,6 +135,7 @@ class _SyncRegisterPageState extends State<SyncRegisterPage> {
         grant: grant,
         deviceName: deviceName,
         email: email,
+        createdHousehold: true,
       );
       if (mounted) Navigator.of(context).pop();
     });

@@ -1193,7 +1193,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstSyncReviewChanged.
   ///
   /// In en, this message translates to:
-  /// **'Household data changed. Review the updated data before continuing.'**
+  /// **'The data changed during review. Check the latest data before continuing.'**
   String get firstSyncReviewChanged;
 
   /// No description provided for @firstSyncImportBody.
@@ -1211,7 +1211,7 @@ abstract class AppLocalizations {
   /// Intro of the first-sync choice screen
   ///
   /// In en, this message translates to:
-  /// **'This device and your household both have data. Choose what to do for each list. Nothing changes until you continue.'**
+  /// **'Choose what to do with the data on this device. Merging can bring back entries the household previously deleted. Nothing changes until you continue.'**
   String get firstSyncBody;
 
   /// Counts per side

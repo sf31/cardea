@@ -201,6 +201,7 @@ void main() {
             },
           ),
         },
+        expectedLocal: await store.reviewData(),
       );
 
       final cardRows = await cards.getAll();

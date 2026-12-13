@@ -239,6 +239,7 @@ void main() {
     expect(api.calls, contains('claimDeviceLink M4X7KQ2P Kitchen tablet'));
     expect(account.session?.deviceName, 'Kitchen tablet');
     expect(account.session?.email, isNull);
+    expect(account.takeRegistration(), isFalse);
     expect(find.text('This device is now connected.'), findsOneWidget);
     expect(find.text('Sign out'), findsOneWidget);
   });

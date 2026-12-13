@@ -1,7 +1,14 @@
 import 'sync_models.dart';
 
-/// What first sync does with one collection when both this device and the
-/// household have data (see "First sync" in the cardea-sync plan).
+/// Original local fields shown in the review, before any staged edits.
+typedef FirstSyncLocal = Map<SyncEntity, Map<String, EntityFields>>;
+
+/// The user must review a new snapshot before applying these choices.
+class FirstSyncReviewChanged implements Exception {
+  const FirstSyncReviewChanged();
+}
+
+/// What first sync does with a local collection when joining a household.
 enum FirstSyncChoice {
   /// Import local entries the household lacks, as new entries.
   merge,
