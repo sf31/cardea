@@ -113,6 +113,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
+    Widget home(BuildContext _) => const MyHomePage();
+
     return MaterialApp(
       navigatorKey: _navigatorKey,
       theme: ThemeData(
@@ -128,11 +130,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         ),
       ),
       themeMode: themeProvider.themeMode,
-      home: const MyHomePage(),
-      // Start on the home page even when opened by an invitation link,
-      // which initState opens on top.
-      onGenerateInitialRoutes:
-          (_) => [MaterialPageRoute<void>(builder: (_) => const MyHomePage())],
+      routes: {Navigator.defaultRouteName: home},
+      // Always start on a single home route. initState opens an invitation
+      // on top without treating its URL as a named route.
+      onGenerateInitialRoutes: (_) => [MaterialPageRoute<void>(builder: home)],
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
     );
