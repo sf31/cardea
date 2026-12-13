@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import 'server_info.dart';
+import 'sync_models.dart';
 
 /// Turns what the user typed into a sync server base URL, without `/v1`.
 ///
@@ -274,6 +275,31 @@ class SyncApi {
       body: {'code': code, 'deviceName': deviceName},
     );
     return _readSession(body);
+  }
+
+  /// The household's complete current data.
+  Future<SyncSnapshot> getState(String token) async {
+    final body = await _send('GET', 'state', token: token);
+    try {
+      return SyncSnapshot.fromJson(body);
+    } on FormatException {
+      throw const SyncApiException(SyncApiException.invalidResponse);
+    }
+  }
+
+  /// Uploads one batch of edits, in order.
+  Future<EditResults> postEdits(String token, List<QueuedEdit> edits) async {
+    final body = await _send(
+      'POST',
+      'edits',
+      token: token,
+      body: {'edits': edits.map((edit) => edit.toJson()).toList()},
+    );
+    try {
+      return EditResults.fromJson(body);
+    } on FormatException {
+      throw const SyncApiException(SyncApiException.invalidResponse);
+    }
   }
 
   static int _readExpiresAt(Object? body) {

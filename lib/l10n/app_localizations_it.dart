@@ -563,4 +563,60 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get syncAccountDeletedNotice =>
       'L\'account della famiglia è stato eliminato. I tuoi dati sono ancora su questo dispositivo.';
+
+  @override
+  String get syncStatusPaused => 'Sincronizzazione in pausa';
+
+  @override
+  String get syncStatusConnecting => 'Connessione…';
+
+  @override
+  String get syncStatusUpToDate => 'Aggiornato';
+
+  @override
+  String get syncStatusOffline =>
+      'Offline. Le modifiche restano su questo dispositivo e si sincronizzano quando torna la connessione.';
+
+  @override
+  String get syncStatusNeedsChoice =>
+      'Sia questo dispositivo sia la famiglia hanno carte o articoli. Cardea deve chiederti come unirli.';
+
+  @override
+  String get syncStripOffline =>
+      'Offline: le modifiche verranno sincronizzate più tardi';
+
+  @override
+  String get syncStripRefused =>
+      'Alcune modifiche non sono state sincronizzate';
+
+  @override
+  String get syncStripAttention =>
+      'La sincronizzazione richiede la tua attenzione';
+
+  @override
+  String get syncRefusedTitle => 'Modifiche non sincronizzate';
+
+  @override
+  String get syncRefusedBody =>
+      'La famiglia non ha accettato queste modifiche. Sono ancora su questo dispositivo.';
+
+  @override
+  String get syncRefusedLimit =>
+      'La famiglia ha raggiunto il limite di carte e articoli.';
+
+  @override
+  String get syncRefusedTooLarge => 'Troppo grande per essere sincronizzato.';
+
+  @override
+  String get syncRefusedInvalid => 'Il server non ha accettato questi dati.';
+
+  @override
+  String get syncDiscardBtn => 'Usa la versione della famiglia';
+
+  @override
+  String get syncDeletedEntry => 'Elemento eliminato';
+
+  @override
+  String get settingsImportConfirmSyncedBody =>
+      'Questo dispositivo è sincronizzato con la tua famiglia. Importare questo file sostituirà le carte e la lista della spesa su tutti i dispositivi della famiglia.';
 }

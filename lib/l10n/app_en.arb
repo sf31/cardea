@@ -733,5 +733,69 @@
     "syncAccountDeletedNotice": "The household account was deleted. Your data is still on this device.",
     "@syncAccountDeletedNotice": {
         "description": "Notice after the account was deleted"
+    },
+    "syncStatusPaused": "Sync paused",
+    "@syncStatusPaused": {
+        "description": "Sync status: not running"
+    },
+    "syncStatusConnecting": "Connecting…",
+    "@syncStatusConnecting": {
+        "description": "Sync status: connecting"
+    },
+    "syncStatusUpToDate": "Up to date",
+    "@syncStatusUpToDate": {
+        "description": "Sync status: up to date"
+    },
+    "syncStatusOffline": "Offline. Changes are kept on this device and sync when the connection is back.",
+    "@syncStatusOffline": {
+        "description": "Sync status: offline"
+    },
+    "syncStatusNeedsChoice": "This device and the household both have cards or items. Cardea needs to ask how to combine them.",
+    "@syncStatusNeedsChoice": {
+        "description": "Sync status: first sync needs a choice"
+    },
+    "syncStripOffline": "Offline: changes will sync later",
+    "@syncStripOffline": {
+        "description": "Strip above the navigation bar when offline"
+    },
+    "syncStripRefused": "Some changes weren't synced",
+    "@syncStripRefused": {
+        "description": "Strip when the household refused changes"
+    },
+    "syncStripAttention": "Sync needs your attention",
+    "@syncStripAttention": {
+        "description": "Strip when sync is blocked"
+    },
+    "syncRefusedTitle": "Changes not synced",
+    "@syncRefusedTitle": {
+        "description": "Title of the refused changes list"
+    },
+    "syncRefusedBody": "The household didn't accept these changes. They are still on this device.",
+    "@syncRefusedBody": {
+        "description": "Explains refused changes"
+    },
+    "syncRefusedLimit": "The household has reached its limit of cards and items.",
+    "@syncRefusedLimit": {
+        "description": "Refusal reason: storage limit"
+    },
+    "syncRefusedTooLarge": "Too large to sync.",
+    "@syncRefusedTooLarge": {
+        "description": "Refusal reason: too large"
+    },
+    "syncRefusedInvalid": "The server didn't accept this data.",
+    "@syncRefusedInvalid": {
+        "description": "Refusal reason: invalid data"
+    },
+    "syncDiscardBtn": "Use household version",
+    "@syncDiscardBtn": {
+        "description": "Button that discards a refused change"
+    },
+    "syncDeletedEntry": "Deleted entry",
+    "@syncDeletedEntry": {
+        "description": "Name shown for a refused deletion"
+    },
+    "settingsImportConfirmSyncedBody": "This device syncs with your household. Importing this file replaces the cards and shopping list on every household device.",
+    "@settingsImportConfirmSyncedBody": {
+        "description": "Import confirmation while sync is on"
     }
 }

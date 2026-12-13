@@ -1081,6 +1081,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The household account was deleted. Your data is still on this device.'**
   String get syncAccountDeletedNotice;
+
+  /// Sync status: not running
+  ///
+  /// In en, this message translates to:
+  /// **'Sync paused'**
+  String get syncStatusPaused;
+
+  /// Sync status: connecting
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get syncStatusConnecting;
+
+  /// Sync status: up to date
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get syncStatusUpToDate;
+
+  /// Sync status: offline
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Changes are kept on this device and sync when the connection is back.'**
+  String get syncStatusOffline;
+
+  /// Sync status: first sync needs a choice
+  ///
+  /// In en, this message translates to:
+  /// **'This device and the household both have cards or items. Cardea needs to ask how to combine them.'**
+  String get syncStatusNeedsChoice;
+
+  /// Strip above the navigation bar when offline
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: changes will sync later'**
+  String get syncStripOffline;
+
+  /// Strip when the household refused changes
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes weren\'t synced'**
+  String get syncStripRefused;
+
+  /// Strip when sync is blocked
+  ///
+  /// In en, this message translates to:
+  /// **'Sync needs your attention'**
+  String get syncStripAttention;
+
+  /// Title of the refused changes list
+  ///
+  /// In en, this message translates to:
+  /// **'Changes not synced'**
+  String get syncRefusedTitle;
+
+  /// Explains refused changes
+  ///
+  /// In en, this message translates to:
+  /// **'The household didn\'t accept these changes. They are still on this device.'**
+  String get syncRefusedBody;
+
+  /// Refusal reason: storage limit
+  ///
+  /// In en, this message translates to:
+  /// **'The household has reached its limit of cards and items.'**
+  String get syncRefusedLimit;
+
+  /// Refusal reason: too large
+  ///
+  /// In en, this message translates to:
+  /// **'Too large to sync.'**
+  String get syncRefusedTooLarge;
+
+  /// Refusal reason: invalid data
+  ///
+  /// In en, this message translates to:
+  /// **'The server didn\'t accept this data.'**
+  String get syncRefusedInvalid;
+
+  /// Button that discards a refused change
+  ///
+  /// In en, this message translates to:
+  /// **'Use household version'**
+  String get syncDiscardBtn;
+
+  /// Name shown for a refused deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted entry'**
+  String get syncDeletedEntry;
+
+  /// Import confirmation while sync is on
+  ///
+  /// In en, this message translates to:
+  /// **'This device syncs with your household. Importing this file replaces the cards and shopping list on every household device.'**
+  String get settingsImportConfirmSyncedBody;
 }
 
 class _AppLocalizationsDelegate

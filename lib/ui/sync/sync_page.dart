@@ -4,9 +4,11 @@ import 'package:cardea/data/sync/sync_session.dart';
 import 'package:cardea/l10n/app_localizations.dart';
 import 'package:cardea/ui/shared/feedback.dart';
 import 'package:cardea/ui/sync/sync_account.viewmodel.dart';
+import 'package:cardea/ui/sync/sync_engine.dart';
 import 'package:cardea/ui/sync/sync_forms.dart';
 import 'package:cardea/ui/sync/sync_invitation_page.dart';
 import 'package:cardea/ui/sync/sync_server_page.dart';
+import 'package:cardea/ui/sync/sync_status.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -219,6 +221,16 @@ class _SyncAccountPageState extends State<SyncAccountPage> {
         child: ListView(
           padding: const EdgeInsets.symmetric(vertical: 16),
           children: [
+            Builder(
+              builder: (context) {
+                final status = context.watch<SyncEngine>().status;
+                return ListTile(
+                  leading: Icon(syncStatusIcon(status)),
+                  title: Text(syncStatusText(l10n, status)),
+                );
+              },
+            ),
+            const SyncRefusedList(),
             ListTile(
               leading: const Icon(Icons.dns_outlined),
               title: Text(l10n.syncServerLabel),

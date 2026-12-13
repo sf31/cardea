@@ -61,6 +61,18 @@ class LoyaltyCardViewModel with ChangeNotifier {
     }
   }
 
+  /// Shows data the sync engine just installed, without a loading state.
+  Future<void> reload() async {
+    if (!isReady) return;
+    try {
+      _cardList = await repository.getAll();
+      _sortCards();
+      notifyListeners();
+    } catch (_) {
+      // The current list stays; the next reload or restart shows the data.
+    }
+  }
+
   Future<bool> upsert(LoyaltyCard card) async {
     if (!isReady) return false;
 

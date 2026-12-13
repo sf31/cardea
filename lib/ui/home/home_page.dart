@@ -4,6 +4,7 @@ import 'package:cardea/ui/shopping-list/widgets/shopping_list.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../sync/sync_status.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
@@ -61,42 +62,48 @@ class _MyHomePageState extends State<MyHomePage> {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       body: <Widget>[LoyaltyCardHome(), ShoppingList()][currentPageIndex],
-      bottomNavigationBar: NavigationBar(
-        onDestinationSelected: (int index) {
-          setState(() {
-            currentPageIndex = index;
-          });
-        },
-        selectedIndex: currentPageIndex,
-        // A stronger pill and a bold label make the current tab obvious.
-        indicatorColor: colorScheme.primaryContainer,
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected)
-                  ? textTheme.labelMedium?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                  )
-                  : textTheme.labelMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-        ),
-        destinations: <Widget>[
-          NavigationDestination(
-            selectedIcon: Icon(
-              Icons.wallet,
-              color: colorScheme.onPrimaryContainer,
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SyncStatusStrip(),
+          NavigationBar(
+            onDestinationSelected: (int index) {
+              setState(() {
+                currentPageIndex = index;
+              });
+            },
+            selectedIndex: currentPageIndex,
+            // A stronger pill and a bold label make the current tab obvious.
+            indicatorColor: colorScheme.primaryContainer,
+            labelTextStyle: WidgetStateProperty.resolveWith(
+              (states) =>
+                  states.contains(WidgetState.selected)
+                      ? textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.bold,
+                      )
+                      : textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
             ),
-            icon: Icon(Icons.wallet_outlined),
-            label: l10n?.bottomNavLoyaltyCards ?? '',
-          ),
-          NavigationDestination(
-            selectedIcon: Icon(
-              Icons.shopping_basket,
-              color: colorScheme.onPrimaryContainer,
-            ),
-            icon: Icon(Icons.shopping_basket_outlined),
-            label: l10n?.bottomNavShoppingList ?? '',
+            destinations: <Widget>[
+              NavigationDestination(
+                selectedIcon: Icon(
+                  Icons.wallet,
+                  color: colorScheme.onPrimaryContainer,
+                ),
+                icon: Icon(Icons.wallet_outlined),
+                label: l10n?.bottomNavLoyaltyCards ?? '',
+              ),
+              NavigationDestination(
+                selectedIcon: Icon(
+                  Icons.shopping_basket,
+                  color: colorScheme.onPrimaryContainer,
+                ),
+                icon: Icon(Icons.shopping_basket_outlined),
+                label: l10n?.bottomNavShoppingList ?? '',
+              ),
+            ],
           ),
         ],
       ),

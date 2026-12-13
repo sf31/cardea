@@ -1,8 +1,11 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
+import '../models/loyalty_card.model.dart';
+import '../models/shopping_item.model.dart';
 import 'barcode_format_codec.dart';
 import 'sync_models.dart';
 
@@ -26,6 +29,9 @@ typedef _Key = (SyncEntity, String);
 /// rejected them. Refused edits stay visible but are no longer sent.
 class SyncStore {
   final Database db;
+
+  /// Incremented whenever a local change queues an edit.
+  final queued = ValueNotifier(0);
 
   SyncStore(this.db);
 
@@ -79,6 +85,7 @@ class SyncStore {
       errorCode:
           refused.isEmpty ? null : refused.first['error_code'] as String?,
     );
+    queued.value++;
   }
 
   /// Edits to upload, in order.
@@ -192,69 +199,113 @@ class SyncStore {
   /// Installs a full snapshot, even one older than the installed revision
   /// (the operator restored a backup), and reapplies local edits.
   Future<void> installSnapshot(SyncSnapshot snapshot) {
-    return db.transaction((txn) async {
-      final previous = await installedRevision(txn);
-      await txn.delete('sync_base');
-      for (final entity in SyncEntity.values) {
-        for (final MapEntry(key: id, value: fields)
-            in snapshot.of(entity).entries) {
-          await _writeBase(txn, (entity, id), fields);
-        }
-      }
+    return db.transaction((txn) => _install(txn, snapshot));
+  }
 
-      if (previous != null && snapshot.revision < previous) {
-        // Acknowledged edits newer than the restored data were lost on the
-        // server: send them again as new attempts.
-        final lost = await txn.query(
-          'sync_edits',
-          columns: ['seq'],
-          where: 'status = ? AND ack_revision > ?',
-          whereArgs: [_acked, snapshot.revision],
-        );
-        for (final row in lost) {
+  /// Collections with local data, to decide the first sync.
+  Future<Set<SyncEntity>> localCollectionsWithData() async {
+    return {
+      for (final entity in SyncEntity.values)
+        if ((await db.query(
+          _tableOf(entity),
+          columns: ['id'],
+          limit: 1,
+        )).isNotEmpty)
+          entity,
+    };
+  }
+
+  /// Completes the first sync after joining: installs [snapshot] and, for
+  /// each collection in [upload], queues every local entity as a new one
+  /// under a fresh ID. Other collections take the household's data. Saved
+  /// in one transaction, so an interrupted upload resumes with the same IDs.
+  Future<void> completeFirstSync(
+    SyncSnapshot snapshot, {
+    required Set<SyncEntity> upload,
+  }) {
+    return db.transaction((txn) async {
+      await txn.delete('sync_edits');
+      for (final entity in upload) {
+        final table = _tableOf(entity);
+        for (final row in await txn.query(table)) {
+          final freshId = const Uuid().v4();
           await txn.update(
-            'sync_edits',
-            {
-              'status': _pending,
-              'ack_revision': null,
-              'edit_id': const Uuid().v4(),
-            },
-            where: 'seq = ?',
-            whereArgs: [row['seq']],
+            table,
+            {'id': freshId},
+            where: 'id = ?',
+            whereArgs: [row['id']],
+          );
+          await _insertEdit(
+            txn,
+            entity,
+            freshId,
+            _fieldsOfRow(entity, row),
+            status: _pending,
           );
         }
       }
+      await _install(txn, snapshot);
+    });
+  }
 
-      await _setRevision(txn, snapshot.revision);
-      await _retireAcked(txn, snapshot.revision);
-
-      final keys = <_Key>{
-        for (final entity in SyncEntity.values)
-          for (final id in snapshot.of(entity).keys) (entity, id),
-        ...await _editedKeys(txn),
-      };
-      for (final key in keys) {
-        await _recompute(txn, key);
+  Future<void> _install(Transaction txn, SyncSnapshot snapshot) async {
+    final previous = await installedRevision(txn);
+    await txn.delete('sync_base');
+    for (final entity in SyncEntity.values) {
+      for (final MapEntry(key: id, value: fields)
+          in snapshot.of(entity).entries) {
+        await _writeBase(txn, (entity, id), fields);
       }
-      // Anything else displayed is neither on the server nor local work.
-      for (final entity in SyncEntity.values) {
-        final ids = {
-          for (final key in keys)
-            if (key.$1 == entity) key.$2,
-        };
-        final rows = await txn.query(_tableOf(entity), columns: ['id']);
-        for (final row in rows) {
-          final id = row['id'] as String;
-          if (!ids.contains(id.toLowerCase())) {
-            await txn.delete(
-              _tableOf(entity),
-              where: 'id = ?',
-              whereArgs: [id],
-            );
-          }
+    }
+
+    if (previous != null && snapshot.revision < previous) {
+      // Acknowledged edits newer than the restored data were lost on the
+      // server: send them again as new attempts.
+      final lost = await txn.query(
+        'sync_edits',
+        columns: ['seq'],
+        where: 'status = ? AND ack_revision > ?',
+        whereArgs: [_acked, snapshot.revision],
+      );
+      for (final row in lost) {
+        await txn.update(
+          'sync_edits',
+          {
+            'status': _pending,
+            'ack_revision': null,
+            'edit_id': const Uuid().v4(),
+          },
+          where: 'seq = ?',
+          whereArgs: [row['seq']],
+        );
+      }
+    }
+
+    await _setRevision(txn, snapshot.revision);
+    await _retireAcked(txn, snapshot.revision);
+
+    final keys = <_Key>{
+      for (final entity in SyncEntity.values)
+        for (final id in snapshot.of(entity).keys) (entity, id),
+      ...await _editedKeys(txn),
+    };
+    for (final key in keys) {
+      await _recompute(txn, key);
+    }
+    // Anything else displayed is neither on the server nor local work.
+    for (final entity in SyncEntity.values) {
+      final ids = {
+        for (final key in keys)
+          if (key.$1 == entity) key.$2,
+      };
+      final rows = await txn.query(_tableOf(entity), columns: ['id']);
+      for (final row in rows) {
+        final id = row['id'] as String;
+        if (!ids.contains(id.toLowerCase())) {
+          await txn.delete(_tableOf(entity), where: 'id = ?', whereArgs: [id]);
         }
       }
-    });
+    }
   }
 
   /// Applies a live revision. Returns `false` when it cannot be applied
@@ -517,6 +568,29 @@ class SyncStore {
       entityId: row['entity_id'] as String,
       fields: raw == null ? null : jsonDecode(raw) as EntityFields,
     );
+  }
+
+  /// The synced fields of a displayed row.
+  static EntityFields _fieldsOfRow(
+    SyncEntity entity,
+    Map<String, Object?> row,
+  ) {
+    switch (entity) {
+      case SyncEntity.card:
+        final card = LoyaltyCard.fromMap(row);
+        return {
+          'name': card.name,
+          'barcode': card.barcode,
+          'barcodeFormat': barcodeFormatToId(card.barcodeFormat),
+          'color': card.color.toARGB32(),
+        };
+      case SyncEntity.item:
+        final item = ShoppingItem.fromMap(row);
+        return {
+          'name': item.name,
+          'completedAt': item.completedAt?.millisecondsSinceEpoch,
+        };
+    }
   }
 
   static String _tableOf(SyncEntity entity) => switch (entity) {

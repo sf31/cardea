@@ -51,6 +51,17 @@ class ShoppingItemViewModel with ChangeNotifier {
     }
   }
 
+  /// Shows data the sync engine just installed, without a loading state.
+  Future<void> reload() async {
+    if (!isReady) return;
+    try {
+      _itemList = await repository.getAll();
+      notifyListeners();
+    } catch (_) {
+      // The current list stays; the next reload or restart shows the data.
+    }
+  }
+
   Future<bool> upsert(ShoppingItem item) async {
     if (!isReady) return false;
 

@@ -179,5 +179,21 @@
     "syncAlreadyLinked": "Questo dispositivo è già collegato a una famiglia. Esci da Impostazioni > Sincronizzazione prima di unirti a un'altra.",
     "syncJoined": "Questo dispositivo ora è collegato.",
     "syncSessionRevokedNotice": "Il server ha disconnesso questo dispositivo. I tuoi dati sono ancora qui. Accedi di nuovo per riprendere la sincronizzazione.",
-    "syncAccountDeletedNotice": "L'account della famiglia è stato eliminato. I tuoi dati sono ancora su questo dispositivo."
+    "syncAccountDeletedNotice": "L'account della famiglia è stato eliminato. I tuoi dati sono ancora su questo dispositivo.",
+    "syncStatusPaused": "Sincronizzazione in pausa",
+    "syncStatusConnecting": "Connessione…",
+    "syncStatusUpToDate": "Aggiornato",
+    "syncStatusOffline": "Offline. Le modifiche restano su questo dispositivo e si sincronizzano quando torna la connessione.",
+    "syncStatusNeedsChoice": "Sia questo dispositivo sia la famiglia hanno carte o articoli. Cardea deve chiederti come unirli.",
+    "syncStripOffline": "Offline: le modifiche verranno sincronizzate più tardi",
+    "syncStripRefused": "Alcune modifiche non sono state sincronizzate",
+    "syncStripAttention": "La sincronizzazione richiede la tua attenzione",
+    "syncRefusedTitle": "Modifiche non sincronizzate",
+    "syncRefusedBody": "La famiglia non ha accettato queste modifiche. Sono ancora su questo dispositivo.",
+    "syncRefusedLimit": "La famiglia ha raggiunto il limite di carte e articoli.",
+    "syncRefusedTooLarge": "Troppo grande per essere sincronizzato.",
+    "syncRefusedInvalid": "Il server non ha accettato questi dati.",
+    "syncDiscardBtn": "Usa la versione della famiglia",
+    "syncDeletedEntry": "Elemento eliminato",
+    "settingsImportConfirmSyncedBody": "Questo dispositivo è sincronizzato con la tua famiglia. Importare questo file sostituirà le carte e la lista della spesa su tutti i dispositivi della famiglia."
 }

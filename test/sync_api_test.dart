@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cardea/data/sync/live_connection.dart';
 import 'package:cardea/data/sync/server_info.dart';
 import 'package:cardea/data/sync/sync_api.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -353,4 +354,34 @@ void main() {
       );
     });
   });
+
+  test(
+    'connectLive opens /v1/live with the token and reads close codes',
+    () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      String? path;
+      String? auth;
+      server.listen((request) async {
+        path = request.uri.path;
+        auth = request.headers.value(HttpHeaders.authorizationHeader);
+        final socket = await WebSocketTransformer.upgrade(request);
+        socket.add(jsonEncode({'type': 'ready', 'revision': 7}));
+        await socket.close(4401);
+      });
+
+      final live = await connectLive(
+        Uri.parse('http://127.0.0.1:${server.port}/base'),
+        'tok',
+      );
+      final messages = await live.messages.toList();
+
+      expect(path, '/base/v1/live');
+      expect(auth, 'Bearer tok');
+      expect(messages, [
+        {'type': 'ready', 'revision': 7},
+      ]);
+      expect(live.closeCode, LiveCloseCode.unauthenticated);
+    },
+  );
 }

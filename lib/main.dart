@@ -14,6 +14,7 @@ import 'l10n/app_localizations.dart';
 import 'ui/loyalty-card/loyalty_card.viewmodel.dart';
 import 'ui/shopping-list/shopping_item.viewmodel.dart';
 import 'ui/sync/sync_account.viewmodel.dart';
+import 'ui/sync/sync_engine.dart';
 import 'ui/sync/sync_join_page.dart';
 import 'utils/theme_provider.dart';
 
@@ -35,21 +36,33 @@ Future<void> main() async {
     sync: syncStore,
   );
 
+  final cardViewModel = LoyaltyCardViewModel(
+    repository: loyaltyCardRepository,
+  );
+  final itemViewModel = ShoppingItemViewModel(
+    repository: shoppingItemRepository,
+  );
+  final syncAccount = SyncAccountViewModel(
+    store: SyncSessionStore(),
+    onUnlinked: syncStore.clear,
+  );
+  final syncEngine = SyncEngine(
+    account: syncAccount,
+    store: syncStore,
+    onDataChanged: () {
+      cardViewModel.reload();
+      itemViewModel.reload();
+    },
+  );
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
-        ChangeNotifierProvider(
-          create:
-              (_) => LoyaltyCardViewModel(repository: loyaltyCardRepository),
-        ),
-        ChangeNotifierProvider(
-          create:
-              (_) => ShoppingItemViewModel(repository: shoppingItemRepository),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => SyncAccountViewModel(store: SyncSessionStore()),
-        ),
+        ChangeNotifierProvider.value(value: cardViewModel),
+        ChangeNotifierProvider.value(value: itemViewModel),
+        ChangeNotifierProvider.value(value: syncAccount),
+        ChangeNotifierProvider.value(value: syncEngine),
       ],
       child: MyApp(),
     ),

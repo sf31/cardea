@@ -13,15 +13,22 @@ class SyncAccountViewModel with ChangeNotifier {
   final SyncSessionStore _store;
   final SyncApiFactory apiFor;
 
+  /// Clears sync bookkeeping when this device leaves the household.
+  final Future<void> Function()? _onUnlinked;
+
   SyncSession? _session;
   bool isLoading = true;
 
   /// Set when the server ended the session, until the user links again.
   SyncSessionEnd? sessionEnd;
 
-  SyncAccountViewModel({required SyncSessionStore store, SyncApiFactory? api})
-    : _store = store,
-      apiFor = api ?? SyncApi.new {
+  SyncAccountViewModel({
+    required SyncSessionStore store,
+    SyncApiFactory? api,
+    Future<void> Function()? onUnlinked,
+  }) : _store = store,
+       apiFor = api ?? SyncApi.new,
+       _onUnlinked = onUnlinked {
     load();
   }
 
@@ -70,9 +77,9 @@ class SyncAccountViewModel with ChangeNotifier {
       return await request(api, session.token);
     } on SyncApiException catch (error) {
       if (error.code == 'unauthenticated') {
-        await _unlink(SyncSessionEnd.revoked);
+        await sessionEnded(SyncSessionEnd.revoked);
       } else if (error.code == 'account_deleted') {
-        await _unlink(SyncSessionEnd.accountDeleted);
+        await sessionEnded(SyncSessionEnd.accountDeleted);
       }
       rethrow;
     } finally {
@@ -97,8 +104,12 @@ class SyncAccountViewModel with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _unlink(SyncSessionEnd reason) async {
+  /// Unlinks this device after the server ended its session, keeping
+  /// local data.
+  Future<void> sessionEnded(SyncSessionEnd reason) async {
+    if (_session == null) return;
     await _store.clear();
+    await _onUnlinked?.call();
     _session = null;
     sessionEnd = reason;
     notifyListeners();
@@ -124,6 +135,7 @@ class SyncAccountViewModel with ChangeNotifier {
       api.close();
     }
     await _store.clear();
+    await _onUnlinked?.call();
     _session = null;
     sessionEnd = null;
     notifyListeners();

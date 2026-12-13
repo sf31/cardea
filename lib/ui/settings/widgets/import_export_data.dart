@@ -11,6 +11,7 @@ import '../../../data/services/database.service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../loyalty-card/loyalty_card.viewmodel.dart';
 import '../../shopping-list/shopping_item.viewmodel.dart';
+import '../../sync/sync_account.viewmodel.dart';
 
 class ImportExportData extends StatefulWidget {
   const ImportExportData({super.key});
@@ -115,7 +116,10 @@ class _ImportExportDataState extends State<ImportExportData> {
       final confirmed = await confirmAction(
         context,
         title: l10n?.settingsImportConfirmTitle ?? '',
-        body: l10n?.settingsImportConfirmBody ?? '',
+        body:
+            context.read<SyncAccountViewModel>().session == null
+                ? l10n?.settingsImportConfirmBody ?? ''
+                : l10n?.settingsImportConfirmSyncedBody ?? '',
         confirmLabel: l10n?.settingsImportConfirmAction ?? '',
       );
       if (!mounted) return;

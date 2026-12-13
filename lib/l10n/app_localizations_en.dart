@@ -559,4 +559,57 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncAccountDeletedNotice =>
       'The household account was deleted. Your data is still on this device.';
+
+  @override
+  String get syncStatusPaused => 'Sync paused';
+
+  @override
+  String get syncStatusConnecting => 'Connecting…';
+
+  @override
+  String get syncStatusUpToDate => 'Up to date';
+
+  @override
+  String get syncStatusOffline =>
+      'Offline. Changes are kept on this device and sync when the connection is back.';
+
+  @override
+  String get syncStatusNeedsChoice =>
+      'This device and the household both have cards or items. Cardea needs to ask how to combine them.';
+
+  @override
+  String get syncStripOffline => 'Offline: changes will sync later';
+
+  @override
+  String get syncStripRefused => 'Some changes weren\'t synced';
+
+  @override
+  String get syncStripAttention => 'Sync needs your attention';
+
+  @override
+  String get syncRefusedTitle => 'Changes not synced';
+
+  @override
+  String get syncRefusedBody =>
+      'The household didn\'t accept these changes. They are still on this device.';
+
+  @override
+  String get syncRefusedLimit =>
+      'The household has reached its limit of cards and items.';
+
+  @override
+  String get syncRefusedTooLarge => 'Too large to sync.';
+
+  @override
+  String get syncRefusedInvalid => 'The server didn\'t accept this data.';
+
+  @override
+  String get syncDiscardBtn => 'Use household version';
+
+  @override
+  String get syncDeletedEntry => 'Deleted entry';
+
+  @override
+  String get settingsImportConfirmSyncedBody =>
+      'This device syncs with your household. Importing this file replaces the cards and shopping list on every household device.';
 }

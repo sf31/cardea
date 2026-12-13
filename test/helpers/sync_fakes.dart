@@ -1,8 +1,10 @@
 import 'package:cardea/data/sync/server_info.dart';
 import 'package:cardea/data/sync/sync_api.dart';
+import 'package:cardea/data/sync/sync_models.dart';
 import 'package:cardea/data/sync/sync_session.dart';
 import 'package:cardea/l10n/app_localizations.dart';
 import 'package:cardea/ui/sync/sync_account.viewmodel.dart';
+import 'package:cardea/ui/sync/sync_engine.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,17 +17,18 @@ const grant = SessionGrant(
   deviceId: 'c7087669-e385-494a-b1d3-68defcf054a4',
 );
 
-ServerInfo info({bool emailVerification = true}) => ServerInfo(
-  protocolVersion: 1,
-  serverVersion: '0.2.0',
-  registration: true,
-  emailVerification: emailVerification,
-  passwordReset: true,
-  maxEntities: 5000,
-  maxDevices: 20,
-  maxEditsPerRequest: 500,
-  maxRequestBytes: 1048576,
-);
+ServerInfo info({bool emailVerification = true, int protocolVersion = 1}) =>
+    ServerInfo(
+      protocolVersion: protocolVersion,
+      serverVersion: '0.2.0',
+      registration: true,
+      emailVerification: emailVerification,
+      passwordReset: true,
+      maxEntities: 5000,
+      maxDevices: 20,
+      maxEditsPerRequest: 500,
+      maxRequestBytes: 1048576,
+    );
 
 /// Records calls and answers from [fail] when set.
 class FakeSyncApi implements SyncApi {
@@ -106,7 +109,29 @@ class FakeSyncApi implements SyncApi {
     required String deviceName,
   }) => _answer('claimDeviceLink $code $deviceName', grant);
   @override
-  Future<ServerInfo> getInfo() => _answer('getInfo', info());
+  Future<ServerInfo> getInfo() => _answer('getInfo', serverInfo);
+  ServerInfo serverInfo = info();
+
+  /// Answers `GET /v1/state` and `POST /v1/edits` when set.
+  Future<SyncSnapshot> Function()? onGetState;
+  Future<EditResults> Function(List<QueuedEdit> edits)? onPostEdits;
+
+  @override
+  Future<SyncSnapshot> getState(String token) async {
+    calls.add('getState $token');
+    final error = fail;
+    if (error != null) throw error;
+    return onGetState!();
+  }
+
+  @override
+  Future<EditResults> postEdits(String token, List<QueuedEdit> edits) async {
+    calls.add('postEdits $token ${edits.length}');
+    final error = fail;
+    if (error != null) throw error;
+    return onPostEdits!(edits);
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -125,14 +150,29 @@ Future<SyncAccountViewModel> loadedAccount(FakeSyncApi api) async {
   return account;
 }
 
+/// A sync engine that only reports a status, for screen tests.
+class FakeSyncEngine extends ChangeNotifier implements SyncEngine {
+  @override
+  SyncStatus status = SyncStatus.upToDate;
+  @override
+  List<(SyncEntity, String, String?)> refused = const [];
+  @override
+  Set<SyncEntity> needsChoice = const {};
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Future<void> pumpApp(
   WidgetTester tester,
   SyncAccountViewModel account,
   Widget home,
 ) async {
   await tester.pumpWidget(
-    ChangeNotifierProvider.value(
-      value: account,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: account),
+        ChangeNotifierProvider<SyncEngine>(create: (_) => FakeSyncEngine()),
+      ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
