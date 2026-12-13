@@ -90,17 +90,24 @@ class SyncAccountViewModel with ChangeNotifier {
   /// Renames this device on the server and locally.
   Future<void> renameDevice(String name) async {
     await authenticated((api, token) => api.renameCurrentDevice(token, name));
+    await _update(deviceName: name);
+  }
+
+  /// Records the household's new email address after the server changed it.
+  Future<void> emailChanged(String email) => _update(email: email);
+
+  Future<void> _update({String? deviceName, String? email}) async {
     final session = _session;
     if (session == null) return;
-    final renamed = SyncSession(
+    final updated = SyncSession(
       serverUrl: session.serverUrl,
       token: session.token,
       deviceId: session.deviceId,
-      deviceName: name,
-      email: session.email,
+      deviceName: deviceName ?? session.deviceName,
+      email: email ?? session.email,
     );
-    await _store.save(renamed);
-    _session = renamed;
+    await _store.save(updated);
+    _session = updated;
     notifyListeners();
   }
 

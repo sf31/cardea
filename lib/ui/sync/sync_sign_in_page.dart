@@ -1,15 +1,22 @@
+import 'package:cardea/data/sync/server_info.dart';
 import 'package:cardea/data/sync/sync_api.dart';
 import 'package:cardea/l10n/app_localizations.dart';
 import 'package:cardea/ui/sync/sync_account.viewmodel.dart';
 import 'package:cardea/ui/sync/sync_forms.dart';
+import 'package:cardea/ui/sync/sync_password_reset_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 /// Signs this device in to an existing household account.
 class SyncSignInPage extends StatefulWidget {
-  const SyncSignInPage({super.key, required this.serverUrl});
+  const SyncSignInPage({
+    super.key,
+    required this.serverUrl,
+    required this.info,
+  });
 
   final Uri serverUrl;
+  final ServerInfo info;
 
   @override
   State<SyncSignInPage> createState() => _SyncSignInPageState();
@@ -106,6 +113,22 @@ class _SyncSignInPageState extends State<SyncSignInPage> {
                 busy: _busy,
                 onPressed: _submit,
               ),
+              if (widget.info.passwordReset)
+                TextButton(
+                  onPressed:
+                      _busy
+                          ? null
+                          : () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder:
+                                  (_) => SyncPasswordResetPage(
+                                    serverUrl: widget.serverUrl,
+                                    email: _email.text.trim(),
+                                  ),
+                            ),
+                          ),
+                  child: Text(l10n.syncForgotPasswordBtn),
+                ),
               SyncErrorText(_error),
             ],
           ),

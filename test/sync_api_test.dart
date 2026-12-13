@@ -163,6 +163,84 @@ void main() {
       expect(info.serverVersion, '0.2.0');
     });
 
+    test(
+      'an email change answers with a code expiry or applies at once',
+      () async {
+        final requests = <String>[];
+        var status = 202;
+        handler = (request) async {
+          final body = await utf8.decoder.bind(request).join();
+          requests.add('${request.method} ${request.uri.path} $body');
+          reply(
+            request,
+            status,
+            status == 202 ? jsonEncode({'expiresAt': 1765480000000}) : '',
+          );
+        };
+
+        expect(
+          await api.changeEmail(
+            'tok',
+            email: 'new@example.com',
+            password: 'pw',
+          ),
+          1765480000000,
+        );
+        status = 204;
+        expect(
+          await api.changeEmail(
+            'tok',
+            email: 'new@example.com',
+            password: 'pw',
+          ),
+          isNull,
+        );
+        expect(
+          requests.first,
+          'PUT /base/v1/account/email {"email":"new@example.com","password":"pw"}',
+        );
+      },
+    );
+
+    test('account and password requests use the contract paths', () async {
+      final requests = <String>[];
+      handler = (request) async {
+        final body = await utf8.decoder.bind(request).join();
+        requests.add('${request.method} ${request.uri.path} $body');
+        reply(
+          request,
+          request.uri.path.endsWith('password-reset') ? 202 : 204,
+          '',
+        );
+      };
+
+      await api.changePassword(
+        'tok',
+        currentPassword: 'old',
+        newPassword: 'new',
+        disconnectOthers: false,
+      );
+      await api.confirmEmail('tok', email: 'new@example.com', code: 'K7QM4PZX');
+      await api.deleteAccount('tok', password: 'pw');
+      await api.requestPasswordReset('family@example.com');
+      await api.confirmPasswordReset(
+        email: 'family@example.com',
+        code: 'K7QM4PZX',
+        newPassword: 'new',
+      );
+
+      expect(requests, [
+        'PUT /base/v1/account/password '
+            '{"currentPassword":"old","newPassword":"new","disconnectOthers":false}',
+        'POST /base/v1/account/email/confirm '
+            '{"email":"new@example.com","code":"K7QM4PZX"}',
+        'DELETE /base/v1/account {"password":"pw"}',
+        'POST /base/v1/password-reset {"email":"family@example.com"}',
+        'POST /base/v1/password-reset/confirm '
+            '{"email":"family@example.com","code":"K7QM4PZX","newPassword":"new"}',
+      ]);
+    });
+
     test('reads the error code and Retry-After of a 429', () async {
       handler =
           (request) => reply(

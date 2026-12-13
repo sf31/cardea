@@ -11,6 +11,7 @@ String syncErrorMessage(AppLocalizations l10n, SyncApiException error) {
     case 'invalid_credentials':
       return l10n.syncInvalidCredentials;
     case 'invalid_verification_code':
+    case 'invalid_reset_code':
       return l10n.syncInvalidCode;
     case 'invalid_link_code':
       return l10n.syncInvitationExpired;
@@ -188,10 +189,16 @@ String? normalizeCode(String? value) {
 }
 
 class EmailField extends StatelessWidget {
-  const EmailField({super.key, required this.controller, this.enabled = true});
+  const EmailField({
+    super.key,
+    required this.controller,
+    this.enabled = true,
+    this.label,
+  });
 
   final TextEditingController controller;
   final bool enabled;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +211,7 @@ class EmailField extends StatelessWidget {
       autofillHints: const [AutofillHints.email],
       decoration: InputDecoration(
         border: const OutlineInputBorder(),
-        labelText: l10n.syncEmailLabel,
+        labelText: label ?? l10n.syncEmailLabel,
       ),
       validator: (value) => validateEmail(l10n, value),
     );
@@ -276,6 +283,33 @@ class DeviceNameField extends StatelessWidget {
 }
 
 /// A filled button that shows progress while [busy].
+/// The 8-character code from a verification or reset email.
+class CodeField extends StatelessWidget {
+  const CodeField({super.key, required this.controller, this.enabled = true});
+
+  final TextEditingController controller;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return TextFormField(
+      controller: controller,
+      enabled: enabled,
+      autocorrect: false,
+      enableSuggestions: false,
+      textCapitalization: TextCapitalization.characters,
+      autofillHints: const [AutofillHints.oneTimeCode],
+      decoration: InputDecoration(
+        border: const OutlineInputBorder(),
+        labelText: l10n.syncCodeLabel,
+      ),
+      validator:
+          (value) => normalizeCode(value) == null ? l10n.syncCodeInvalid : null,
+    );
+  }
+}
+
 class BusyButton extends StatelessWidget {
   const BusyButton({
     super.key,

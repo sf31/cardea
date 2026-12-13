@@ -671,4 +671,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstSyncRemoveBtn => 'Remove and continue';
+
+  @override
+  String get syncAccountTitle => 'Household account';
+
+  @override
+  String get syncChangePasswordTitle => 'Change password';
+
+  @override
+  String get syncChangePasswordBody =>
+      'The household shares one password. Devices that stay signed in keep syncing.';
+
+  @override
+  String get syncCurrentPasswordLabel => 'Current password';
+
+  @override
+  String get syncNewPasswordLabel => 'New password';
+
+  @override
+  String get syncDisconnectOthersOption => 'Sign out other devices';
+
+  @override
+  String get syncDisconnectOthersOptionBody =>
+      'They can sign in again with the new password.';
+
+  @override
+  String get syncChangePasswordBtn => 'Change password';
+
+  @override
+  String get syncPasswordChanged => 'Password changed';
+
+  @override
+  String get syncChangeEmailTitle => 'Change email';
+
+  @override
+  String get syncChangeEmailBody =>
+      'Enter the household\'s new email address and the password.';
+
+  @override
+  String get syncNewEmailLabel => 'New email';
+
+  @override
+  String syncEmailCodeSentBody(String email) {
+    return 'We sent a code to $email. The current address keeps working until you confirm the new one.';
+  }
+
+  @override
+  String get syncConfirmEmailBtn => 'Confirm email';
+
+  @override
+  String get syncEmailChanged => 'Email changed';
+
+  @override
+  String get syncDeleteAccountTitle => 'Delete household account';
+
+  @override
+  String get syncDeleteAccountBody =>
+      'This deletes the household\'s synced cards and shopping list from the server and signs out every device. Each device keeps its own copy. This can\'t be undone. Enter the password to confirm.';
+
+  @override
+  String get syncDeleteAccountBtn => 'Delete account';
+
+  @override
+  String get syncForgotPasswordBtn => 'Forgot your password?';
+
+  @override
+  String get syncResetPasswordTitle => 'Reset password';
+
+  @override
+  String get syncResetPasswordBody =>
+      'Enter the household\'s email address. If it has an account, we\'ll send a code to set a new password.';
+
+  @override
+  String syncResetCodeSentBody(String email) {
+    return 'If $email has an account, a code is on its way. Setting a new password signs out every device; this one signs in again.';
+  }
+
+  @override
+  String get syncResetPasswordBtn => 'Set new password';
+
+  @override
+  String get syncPasswordResetDone =>
+      'Password changed. This device is signed in.';
 }

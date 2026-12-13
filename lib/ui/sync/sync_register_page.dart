@@ -162,23 +162,7 @@ class _SyncRegisterPageState extends State<SyncRegisterPage> {
               ] else ...[
                 Text(l10n.syncCodeSentBody(codeSentTo)),
                 const SizedBox(height: 24),
-                TextFormField(
-                  controller: _code,
-                  enabled: !_busy,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  textCapitalization: TextCapitalization.characters,
-                  autofillHints: const [AutofillHints.oneTimeCode],
-                  decoration: InputDecoration(
-                    border: const OutlineInputBorder(),
-                    labelText: l10n.syncCodeLabel,
-                  ),
-                  validator:
-                      (value) =>
-                          normalizeCode(value) == null
-                              ? l10n.syncCodeInvalid
-                              : null,
-                ),
+                CodeField(controller: _code, enabled: !_busy),
                 const SizedBox(height: 16),
               ],
               if (!askEmailOnly) ...[

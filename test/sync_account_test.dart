@@ -177,7 +177,11 @@ void main() {
             statusCode: 409,
           );
     final account = await loadedAccount(api);
-    await pumpApp(tester, account, SyncSignInPage(serverUrl: serverUrl));
+    await pumpApp(
+      tester,
+      account,
+      SyncSignInPage(serverUrl: serverUrl, info: info()),
+    );
 
     await enter(tester, 'Email', 'family@example.com');
     await enter(tester, 'Password', 'household1');

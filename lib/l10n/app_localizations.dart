@@ -1273,6 +1273,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove and continue'**
   String get firstSyncRemoveBtn;
+
+  /// Section title on the sync page
+  ///
+  /// In en, this message translates to:
+  /// **'Household account'**
+  String get syncAccountTitle;
+
+  /// Title of the change password screen
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get syncChangePasswordTitle;
+
+  /// Intro of the change password screen
+  ///
+  /// In en, this message translates to:
+  /// **'The household shares one password. Devices that stay signed in keep syncing.'**
+  String get syncChangePasswordBody;
+
+  /// Current password field
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get syncCurrentPasswordLabel;
+
+  /// New password field
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get syncNewPasswordLabel;
+
+  /// Switch on the change password screen
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out other devices'**
+  String get syncDisconnectOthersOption;
+
+  /// Explains the switch
+  ///
+  /// In en, this message translates to:
+  /// **'They can sign in again with the new password.'**
+  String get syncDisconnectOthersOptionBody;
+
+  /// Confirms the password change
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get syncChangePasswordBtn;
+
+  /// Shown after the password changed
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get syncPasswordChanged;
+
+  /// Title of the change email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get syncChangeEmailTitle;
+
+  /// Intro of the change email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the household\'s new email address and the password.'**
+  String get syncChangeEmailBody;
+
+  /// New email field
+  ///
+  /// In en, this message translates to:
+  /// **'New email'**
+  String get syncNewEmailLabel;
+
+  /// Shown while confirming a new email
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to {email}. The current address keeps working until you confirm the new one.'**
+  String syncEmailCodeSentBody(String email);
+
+  /// Confirms the new email
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm email'**
+  String get syncConfirmEmailBtn;
+
+  /// Shown after the email changed
+  ///
+  /// In en, this message translates to:
+  /// **'Email changed'**
+  String get syncEmailChanged;
+
+  /// Delete account action and dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete household account'**
+  String get syncDeleteAccountTitle;
+
+  /// Explains account deletion
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes the household\'s synced cards and shopping list from the server and signs out every device. Each device keeps its own copy. This can\'t be undone. Enter the password to confirm.'**
+  String get syncDeleteAccountBody;
+
+  /// Confirms account deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get syncDeleteAccountBtn;
+
+  /// Opens the password reset
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get syncForgotPasswordBtn;
+
+  /// Title of the password reset screen
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get syncResetPasswordTitle;
+
+  /// Intro of the password reset screen
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the household\'s email address. If it has an account, we\'ll send a code to set a new password.'**
+  String get syncResetPasswordBody;
+
+  /// Shown after requesting a reset code
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has an account, a code is on its way. Setting a new password signs out every device; this one signs in again.'**
+  String syncResetCodeSentBody(String email);
+
+  /// Confirms the reset
+  ///
+  /// In en, this message translates to:
+  /// **'Set new password'**
+  String get syncResetPasswordBtn;
+
+  /// Shown after a reset
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. This device is signed in.'**
+  String get syncPasswordResetDone;
 }
 
 class _AppLocalizationsDelegate

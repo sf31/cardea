@@ -19,18 +19,21 @@ const grant = SessionGrant(
   deviceId: 'c7087669-e385-494a-b1d3-68defcf054a4',
 );
 
-ServerInfo info({bool emailVerification = true, int protocolVersion = 1}) =>
-    ServerInfo(
-      protocolVersion: protocolVersion,
-      serverVersion: '0.2.0',
-      registration: true,
-      emailVerification: emailVerification,
-      passwordReset: true,
-      maxEntities: 5000,
-      maxDevices: 20,
-      maxEditsPerRequest: 500,
-      maxRequestBytes: 1048576,
-    );
+ServerInfo info({
+  bool emailVerification = true,
+  int protocolVersion = 1,
+  bool passwordReset = true,
+}) => ServerInfo(
+  protocolVersion: protocolVersion,
+  serverVersion: '0.2.0',
+  registration: true,
+  emailVerification: emailVerification,
+  passwordReset: passwordReset,
+  maxEntities: 5000,
+  maxDevices: 20,
+  maxEditsPerRequest: 500,
+  maxRequestBytes: 1048576,
+);
 
 /// Records calls and answers from [fail] when set.
 class FakeSyncApi implements SyncApi {
@@ -77,12 +80,65 @@ class FakeSyncApi implements SyncApi {
     required String email,
     required String password,
     required String deviceName,
-  }) => _answer('signIn $email $password $deviceName', grant);
+  }) async {
+    final call = 'signIn $email $password $deviceName';
+    final failure = signInFailure;
+    if (failure == null) return _answer(call, grant);
+    calls.add(call);
+    throw failure;
+  }
+
+  /// Fails only sign-in, after other calls succeed.
+  SyncApiException? signInFailure;
   @override
   Future<void> signOut(String token) => _answer('signOut $token', null);
   @override
   Future<List<SyncDevice>> listDevices(String token) =>
       _answer('listDevices $token', List.of(devices));
+
+  /// What `changeEmail` returns: `null` applies the change at once.
+  int? emailCodeExpiresAt = 0;
+
+  @override
+  Future<void> changePassword(
+    String token, {
+    required String currentPassword,
+    required String newPassword,
+    required bool disconnectOthers,
+  }) => _answer(
+    'changePassword $token $currentPassword $newPassword $disconnectOthers',
+    null,
+  );
+
+  @override
+  Future<int?> changeEmail(
+    String token, {
+    required String email,
+    required String password,
+  }) => _answer('changeEmail $token $email $password', emailCodeExpiresAt);
+
+  @override
+  Future<void> confirmEmail(
+    String token, {
+    required String email,
+    required String code,
+  }) => _answer('confirmEmail $token $email $code', null);
+
+  @override
+  Future<void> deleteAccount(String token, {required String password}) =>
+      _answer('deleteAccount $token $password', null);
+
+  @override
+  Future<void> requestPasswordReset(String email) =>
+      _answer('requestPasswordReset $email', null);
+
+  @override
+  Future<void> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) => _answer('confirmPasswordReset $email $code $newPassword', null);
+
   @override
   Future<void> renameCurrentDevice(String token, String name) =>
       _answer('renameCurrentDevice $token $name', null);
@@ -202,6 +258,9 @@ Future<void> pumpApp(
   SyncAccountViewModel account,
   Widget home,
 ) async {
+  // Tall enough that the whole account page is built.
+  await tester.binding.setSurfaceSize(const Size(800, 2400));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     MultiProvider(
       providers: [

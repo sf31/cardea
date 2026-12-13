@@ -678,4 +678,86 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get firstSyncRemoveBtn => 'Rimuovi e continua';
+
+  @override
+  String get syncAccountTitle => 'Account della famiglia';
+
+  @override
+  String get syncChangePasswordTitle => 'Cambia password';
+
+  @override
+  String get syncChangePasswordBody =>
+      'La famiglia condivide un\'unica password. I dispositivi che restano connessi continuano a sincronizzarsi.';
+
+  @override
+  String get syncCurrentPasswordLabel => 'Password attuale';
+
+  @override
+  String get syncNewPasswordLabel => 'Nuova password';
+
+  @override
+  String get syncDisconnectOthersOption => 'Disconnetti gli altri dispositivi';
+
+  @override
+  String get syncDisconnectOthersOptionBody =>
+      'Potranno accedere di nuovo con la nuova password.';
+
+  @override
+  String get syncChangePasswordBtn => 'Cambia password';
+
+  @override
+  String get syncPasswordChanged => 'Password cambiata';
+
+  @override
+  String get syncChangeEmailTitle => 'Cambia email';
+
+  @override
+  String get syncChangeEmailBody =>
+      'Inserisci il nuovo indirizzo email della famiglia e la password.';
+
+  @override
+  String get syncNewEmailLabel => 'Nuova email';
+
+  @override
+  String syncEmailCodeSentBody(String email) {
+    return 'Abbiamo inviato un codice a $email. L\'indirizzo attuale resta valido finché non confermi quello nuovo.';
+  }
+
+  @override
+  String get syncConfirmEmailBtn => 'Conferma email';
+
+  @override
+  String get syncEmailChanged => 'Email cambiata';
+
+  @override
+  String get syncDeleteAccountTitle => 'Elimina l\'account della famiglia';
+
+  @override
+  String get syncDeleteAccountBody =>
+      'Le carte e la lista della spesa sincronizzate verranno eliminate dal server e tutti i dispositivi verranno disconnessi. Ogni dispositivo conserva la propria copia. L\'operazione non può essere annullata. Inserisci la password per confermare.';
+
+  @override
+  String get syncDeleteAccountBtn => 'Elimina account';
+
+  @override
+  String get syncForgotPasswordBtn => 'Password dimenticata?';
+
+  @override
+  String get syncResetPasswordTitle => 'Reimposta password';
+
+  @override
+  String get syncResetPasswordBody =>
+      'Inserisci l\'indirizzo email della famiglia. Se ha un account, invieremo un codice per impostare una nuova password.';
+
+  @override
+  String syncResetCodeSentBody(String email) {
+    return 'Se $email ha un account, il codice è in arrivo. Impostare una nuova password disconnette tutti i dispositivi; questo accederà di nuovo.';
+  }
+
+  @override
+  String get syncResetPasswordBtn => 'Imposta nuova password';
+
+  @override
+  String get syncPasswordResetDone =>
+      'Password cambiata. Questo dispositivo ha effettuato l\'accesso.';
 }

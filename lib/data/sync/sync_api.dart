@@ -199,6 +199,84 @@ class SyncApi {
     await _send('DELETE', 'sessions/current', token: token);
   }
 
+  /// Changes the household password. This session stays signed in.
+  Future<void> changePassword(
+    String token, {
+    required String currentPassword,
+    required String newPassword,
+    required bool disconnectOthers,
+  }) async {
+    await _send(
+      'PUT',
+      'account/password',
+      token: token,
+      body: {
+        'currentPassword': currentPassword,
+        'newPassword': newPassword,
+        'disconnectOthers': disconnectOthers,
+      },
+    );
+  }
+
+  /// Starts an email change. Returns `null` when the server applied it at
+  /// once, or when the emailed code expires, in milliseconds since the
+  /// epoch, when the new address must be confirmed.
+  Future<int?> changeEmail(
+    String token, {
+    required String email,
+    required String password,
+  }) async {
+    final body = await _send(
+      'PUT',
+      'account/email',
+      token: token,
+      body: {'email': email, 'password': password},
+    );
+    return body == null ? null : _readExpiresAt(body);
+  }
+
+  /// Confirms a new address with the code emailed to it.
+  Future<void> confirmEmail(
+    String token, {
+    required String email,
+    required String code,
+  }) async {
+    await _send(
+      'POST',
+      'account/email/confirm',
+      token: token,
+      body: {'email': email, 'code': code},
+    );
+  }
+
+  /// Deletes the household account and its synced data.
+  Future<void> deleteAccount(String token, {required String password}) async {
+    await _send(
+      'DELETE',
+      'account',
+      token: token,
+      body: {'password': password},
+    );
+  }
+
+  /// Asks the server to email a password reset code.
+  Future<void> requestPasswordReset(String email) async {
+    await _send('POST', 'password-reset', body: {'email': email});
+  }
+
+  /// Sets a new password with the emailed code. Every session ends.
+  Future<void> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _send(
+      'POST',
+      'password-reset/confirm',
+      body: {'email': email, 'code': code, 'newPassword': newPassword},
+    );
+  }
+
   /// Every active session of the household, oldest first.
   Future<List<SyncDevice>> listDevices(String token) async {
     final body = await _send('GET', 'devices', token: token);

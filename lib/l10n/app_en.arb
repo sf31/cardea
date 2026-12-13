@@ -887,5 +887,113 @@
     "firstSyncRemoveBtn": "Remove and continue",
     "@firstSyncRemoveBtn": {
         "description": "Confirms local removal"
+    },
+    "syncAccountTitle": "Household account",
+    "@syncAccountTitle": {
+        "description": "Section title on the sync page"
+    },
+    "syncChangePasswordTitle": "Change password",
+    "@syncChangePasswordTitle": {
+        "description": "Title of the change password screen"
+    },
+    "syncChangePasswordBody": "The household shares one password. Devices that stay signed in keep syncing.",
+    "@syncChangePasswordBody": {
+        "description": "Intro of the change password screen"
+    },
+    "syncCurrentPasswordLabel": "Current password",
+    "@syncCurrentPasswordLabel": {
+        "description": "Current password field"
+    },
+    "syncNewPasswordLabel": "New password",
+    "@syncNewPasswordLabel": {
+        "description": "New password field"
+    },
+    "syncDisconnectOthersOption": "Sign out other devices",
+    "@syncDisconnectOthersOption": {
+        "description": "Switch on the change password screen"
+    },
+    "syncDisconnectOthersOptionBody": "They can sign in again with the new password.",
+    "@syncDisconnectOthersOptionBody": {
+        "description": "Explains the switch"
+    },
+    "syncChangePasswordBtn": "Change password",
+    "@syncChangePasswordBtn": {
+        "description": "Confirms the password change"
+    },
+    "syncPasswordChanged": "Password changed",
+    "@syncPasswordChanged": {
+        "description": "Shown after the password changed"
+    },
+    "syncChangeEmailTitle": "Change email",
+    "@syncChangeEmailTitle": {
+        "description": "Title of the change email screen"
+    },
+    "syncChangeEmailBody": "Enter the household's new email address and the password.",
+    "@syncChangeEmailBody": {
+        "description": "Intro of the change email screen"
+    },
+    "syncNewEmailLabel": "New email",
+    "@syncNewEmailLabel": {
+        "description": "New email field"
+    },
+    "syncEmailCodeSentBody": "We sent a code to {email}. The current address keeps working until you confirm the new one.",
+    "@syncEmailCodeSentBody": {
+        "description": "Shown while confirming a new email",
+        "placeholders": {
+            "email": {
+                "type": "String",
+                "example": "family@example.com"
+            }
+        }
+    },
+    "syncConfirmEmailBtn": "Confirm email",
+    "@syncConfirmEmailBtn": {
+        "description": "Confirms the new email"
+    },
+    "syncEmailChanged": "Email changed",
+    "@syncEmailChanged": {
+        "description": "Shown after the email changed"
+    },
+    "syncDeleteAccountTitle": "Delete household account",
+    "@syncDeleteAccountTitle": {
+        "description": "Delete account action and dialog title"
+    },
+    "syncDeleteAccountBody": "This deletes the household's synced cards and shopping list from the server and signs out every device. Each device keeps its own copy. This can't be undone. Enter the password to confirm.",
+    "@syncDeleteAccountBody": {
+        "description": "Explains account deletion"
+    },
+    "syncDeleteAccountBtn": "Delete account",
+    "@syncDeleteAccountBtn": {
+        "description": "Confirms account deletion"
+    },
+    "syncForgotPasswordBtn": "Forgot your password?",
+    "@syncForgotPasswordBtn": {
+        "description": "Opens the password reset"
+    },
+    "syncResetPasswordTitle": "Reset password",
+    "@syncResetPasswordTitle": {
+        "description": "Title of the password reset screen"
+    },
+    "syncResetPasswordBody": "Enter the household's email address. If it has an account, we'll send a code to set a new password.",
+    "@syncResetPasswordBody": {
+        "description": "Intro of the password reset screen"
+    },
+    "syncResetCodeSentBody": "If {email} has an account, a code is on its way. Setting a new password signs out every device; this one signs in again.",
+    "@syncResetCodeSentBody": {
+        "description": "Shown after requesting a reset code",
+        "placeholders": {
+            "email": {
+                "type": "String",
+                "example": "family@example.com"
+            }
+        }
+    },
+    "syncResetPasswordBtn": "Set new password",
+    "@syncResetPasswordBtn": {
+        "description": "Confirms the reset"
+    },
+    "syncPasswordResetDone": "Password changed. This device is signed in.",
+    "@syncPasswordResetDone": {
+        "description": "Shown after a reset"
     }
 }

@@ -4,6 +4,7 @@ import 'package:cardea/data/sync/sync_session.dart';
 import 'package:cardea/l10n/app_localizations.dart';
 import 'package:cardea/ui/shared/feedback.dart';
 import 'package:cardea/ui/sync/first_sync_page.dart';
+import 'package:cardea/ui/sync/sync_account_settings.dart';
 import 'package:cardea/ui/sync/sync_account.viewmodel.dart';
 import 'package:cardea/ui/sync/sync_engine.dart';
 import 'package:cardea/ui/sync/sync_forms.dart';
@@ -154,6 +155,32 @@ class _SyncAccountPageState extends State<SyncAccountPage> {
       confirmsPassword: true,
     );
     if (done) await _loadDevices();
+  }
+
+  Future<void> _changePassword() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const SyncChangePasswordPage()),
+    );
+    if (changed != true || !mounted) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.syncPasswordChanged)));
+    await _loadDevices();
+  }
+
+  Future<void> _changeEmail() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const SyncChangeEmailPage()),
+    );
+    if (changed == true) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.syncEmailChanged)));
+    }
   }
 
   Future<void> _invite(SyncSession session) async {
@@ -331,6 +358,37 @@ class _SyncAccountPageState extends State<SyncAccountPage> {
                 ),
               ),
             const Divider(height: 32),
+            ListTile(
+              title: Text(
+                l10n.syncAccountTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.password),
+              title: Text(l10n.syncChangePasswordTitle),
+              enabled: !_busy,
+              onTap: _changePassword,
+            ),
+            ListTile(
+              leading: const Icon(Icons.alternate_email),
+              title: Text(l10n.syncChangeEmailTitle),
+              enabled: !_busy,
+              onTap: _changeEmail,
+            ),
+            ListTile(
+              leading: Icon(
+                Icons.delete_forever_outlined,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              title: Text(
+                l10n.syncDeleteAccountTitle,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              enabled: !_busy,
+              onTap: () => deleteHouseholdAccount(context),
+            ),
+            const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: OutlinedButton.icon(

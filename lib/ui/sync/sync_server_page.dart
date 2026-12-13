@@ -192,7 +192,8 @@ class _SyncServerPageState extends State<SyncServerPage> {
             _ServerSummary(info: info),
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: () => _open(SyncSignInPage(serverUrl: baseUrl)),
+              onPressed:
+                  () => _open(SyncSignInPage(serverUrl: baseUrl, info: info)),
               child: Text(l10n.syncSignInBtn),
             ),
             const SizedBox(height: 8),
