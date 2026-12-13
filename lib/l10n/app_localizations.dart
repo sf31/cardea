@@ -1019,7 +1019,7 @@ abstract class AppLocalizations {
   /// Error for a malformed code
   ///
   /// In en, this message translates to:
-  /// **'Enter the 8-character code from the email.'**
+  /// **'Enter the 6-digit code from the email.'**
   String get syncCodeInvalid;
 
   /// Button that sends a new verification code

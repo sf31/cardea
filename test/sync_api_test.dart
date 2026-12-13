@@ -220,12 +220,12 @@ void main() {
         newPassword: 'new',
         disconnectOthers: false,
       );
-      await api.confirmEmail('tok', email: 'new@example.com', code: 'K7QM4PZX');
+      await api.confirmEmail('tok', email: 'new@example.com', code: '482913');
       await api.deleteAccount('tok', password: 'pw');
       await api.requestPasswordReset('family@example.com');
       await api.confirmPasswordReset(
         email: 'family@example.com',
-        code: 'K7QM4PZX',
+        code: '482913',
         newPassword: 'new',
       );
 
@@ -233,11 +233,11 @@ void main() {
         'PUT /base/v1/account/password '
             '{"currentPassword":"old","newPassword":"new","disconnectOthers":false}',
         'POST /base/v1/account/email/confirm '
-            '{"email":"new@example.com","code":"K7QM4PZX"}',
+            '{"email":"new@example.com","code":"482913"}',
         'DELETE /base/v1/account {"password":"pw"}',
         'POST /base/v1/password-reset {"email":"family@example.com"}',
         'POST /base/v1/password-reset/confirm '
-            '{"email":"family@example.com","code":"K7QM4PZX","newPassword":"new"}',
+            '{"email":"family@example.com","code":"482913","newPassword":"new"}',
       ]);
     });
 
@@ -356,7 +356,7 @@ void main() {
       expect(created.deviceId, session['deviceId']);
       await api.confirmAccount(
         email: 'a@b.c',
-        code: 'K7QM4PZX',
+        code: '482913',
         password: 'secret123',
         deviceName: 'Phone',
       );
@@ -372,7 +372,7 @@ void main() {
         'POST /base/v1/accounts null '
             '{"email":"a@b.c","password":"secret123","deviceName":"Phone"}',
         'POST /base/v1/accounts/confirm null {"email":"a@b.c",'
-            '"code":"K7QM4PZX","password":"secret123","deviceName":"Phone"}',
+            '"code":"482913","password":"secret123","deviceName":"Phone"}',
         'POST /base/v1/sessions null '
             '{"email":"a@b.c","password":"secret123","deviceName":"Phone"}',
         'DELETE /base/v1/sessions/current Bearer tok ',

@@ -79,8 +79,12 @@ void main() {
 
   group('forms', () {
     test('normalizes codes and validates fields', () async {
+      expect(normalizeCode(' 482913 '), '482913');
+      expect(normalizeCode('048291'), '048291');
+      expect(normalizeCode('48291'), isNull);
+      expect(normalizeCode('4829130'), isNull);
+      // Codes from servers before six-digit codes.
       expect(normalizeCode(' k7qm4pzx '), 'K7QM4PZX');
-      expect(normalizeCode('K7QM4PZ'), isNull);
       expect(normalizeCode('K7QM4PZ1'), isNull, reason: '1 is not allowed');
 
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
@@ -113,7 +117,7 @@ void main() {
     expect(api.calls, ['getInfo', 'requestAccount family@example.com']);
     expect(find.textContaining('family@example.com'), findsOneWidget);
 
-    await enter(tester, 'Code from the email', 'k7qm4pzx');
+    await enter(tester, 'Code from the email', '482913');
     await enter(tester, 'Password', 'household1');
     await enter(tester, 'Repeat password', 'household2');
     await tester.tap(
@@ -132,7 +136,7 @@ void main() {
     expect(
       api.calls,
       contains(
-        'confirmAccount family@example.com K7QM4PZX household1 Kitchen tablet',
+        'confirmAccount family@example.com 482913 household1 Kitchen tablet',
       ),
     );
     expect(account.session?.serverUrl, cardeaServer);

@@ -169,7 +169,7 @@
     "syncSendCodeBtn": "Invia codice",
     "syncCodeSentBody": "Abbiamo inviato un codice a {email}. Inseriscilo qui sotto. Se questo indirizzo ha già un account, l'email spiega invece come accedere.",
     "syncCodeLabel": "Codice ricevuto via email",
-    "syncCodeInvalid": "Inserisci il codice di 8 caratteri ricevuto via email.",
+    "syncCodeInvalid": "Inserisci il codice di 6 cifre ricevuto via email.",
     "syncResendCodeBtn": "Invia un nuovo codice",
     "syncCodeResent": "Nuovo codice inviato.",
     "syncChangeEmailBtn": "Usa un'altra email",

@@ -598,7 +598,7 @@
     "@syncCodeLabel": {
         "description": "Label of the verification code field"
     },
-    "syncCodeInvalid": "Enter the 8-character code from the email.",
+    "syncCodeInvalid": "Enter the 6-digit code from the email.",
     "@syncCodeInvalid": {
         "description": "Error for a malformed code"
     },

@@ -92,10 +92,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.calls.last, 'changeEmail tok new@example.com household1');
 
-    await enter(tester, 'Code from the email', ' k7qm4pzx ');
+    await enter(tester, 'Code from the email', ' 482913 ');
     await tapButton(tester, 'Confirm email');
 
-    expect(api.calls.last, 'confirmEmail tok new@example.com K7QM4PZX');
+    expect(api.calls.last, 'confirmEmail tok new@example.com 482913');
     expect(account.session!.email, 'new@example.com');
     expect((await SyncSessionStore().load())!.email, 'new@example.com');
     expect(find.text('Email changed'), findsOneWidget);
@@ -156,13 +156,13 @@ void main() {
     await tapButton(tester, 'Send code');
     expect(api.calls.last, 'requestPasswordReset family@example.com');
 
-    await enter(tester, 'Code from the email', 'K7QM4PZX');
+    await enter(tester, 'Code from the email', '482913');
     await enter(tester, 'New password', 'household2');
     await enter(tester, 'Repeat password', 'household2');
     await tapButton(tester, 'Set new password');
 
     expect(api.calls.sublist(api.calls.length - 2), [
-      'confirmPasswordReset family@example.com K7QM4PZX household2',
+      'confirmPasswordReset family@example.com 482913 household2',
       'signIn family@example.com household2 Android phone',
     ]);
     expect(account.session?.email, 'family@example.com');
@@ -183,7 +183,7 @@ void main() {
     await tester.pumpAndSettle();
     await enter(tester, 'Email', 'family@example.com');
     await tapButton(tester, 'Send code');
-    await enter(tester, 'Code from the email', 'K7QM4PZX');
+    await enter(tester, 'Code from the email', '482913');
     await enter(tester, 'New password', 'household2');
     await enter(tester, 'Repeat password', 'household2');
 

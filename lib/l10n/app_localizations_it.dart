@@ -522,7 +522,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get syncCodeInvalid =>
-      'Inserisci il codice di 8 caratteri ricevuto via email.';
+      'Inserisci il codice di 6 cifre ricevuto via email.';
 
   @override
   String get syncResendCodeBtn => 'Invia un nuovo codice';

@@ -184,7 +184,11 @@ String? validateDeviceName(AppLocalizations l10n, String? value) {
   return null;
 }
 
-final _codePattern = RegExp(r'^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$');
+/// Emailed codes are six digits. Servers from before that change send eight
+/// letters and digits, still accepted until every server is updated.
+final _codePattern = RegExp(
+  r'^([0-9]{6}|[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8})$',
+);
 
 /// The code as the server expects it, or `null` when it cannot be valid.
 String? normalizeCode(String? value) {
@@ -322,7 +326,7 @@ class CodeField extends StatelessWidget {
       enabled: enabled,
       autocorrect: false,
       enableSuggestions: false,
-      textCapitalization: TextCapitalization.characters,
+      keyboardType: TextInputType.number,
       autofillHints: const [AutofillHints.oneTimeCode],
       decoration: InputDecoration(
         border: const OutlineInputBorder(),

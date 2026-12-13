@@ -518,7 +518,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncCodeLabel => 'Code from the email';
 
   @override
-  String get syncCodeInvalid => 'Enter the 8-character code from the email.';
+  String get syncCodeInvalid => 'Enter the 6-digit code from the email.';
 
   @override
   String get syncResendCodeBtn => 'Send a new code';
