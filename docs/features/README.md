@@ -1,12 +1,8 @@
-# Feature discussions
+# Feature documentation
 
-Concise handoffs for proposed features. Each document records agreed behavior,
-open decisions, and implementation context so work can resume without the
-original conversation. Discussion agreement is not implementation approval.
+Start with the [product requirements](../requirements.md).
 
-- [Household sync](household-sync.md) — optional sync of all cards and the
-  shopping list through one household account; implemented.
-- [Shopping lists and sync](shopping-list-sync.md) — earlier per-list sharing
-  design; superseded by household sync.
-
-Related existing proposal: [Automatic local backup](../automatic-local-backup-plan.md).
+- [Household sync](household-sync.md) covers the pre-release workflows,
+  required behavior and known gaps.
+- [Automatic local backup](../automatic-local-backup-plan.md) is a deferred proposal.
+- [Ideas](../../ideas.md) are outside the current requirements.

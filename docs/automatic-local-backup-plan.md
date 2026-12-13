@@ -1,5 +1,10 @@
 # Automatic Local Backup Plan
 
+**Deferred proposal.** Before implementation, define how long to keep older
+copies and how to recover after a synchronized deletion. Overwriting the only
+backup could destroy the last recoverable copy. The single-file approach below
+is provisional. Restore must follow the [import requirements](requirements.md#manual-backup-and-restore).
+
 ## Goal
 
 Offer an optional automatic backup that writes Cardea's existing JSON backup to
@@ -9,8 +14,8 @@ reinstall, device loss, or manual restore.
 
 ## Privacy and product boundaries
 
-- Do not run a Cardea server or send backup data through application-managed
-  infrastructure.
+- Keep backup independent of household sync. Never upload the backup file to
+  a Cardea server.
 - Do not integrate directly with named cloud providers or require provider
   accounts in Cardea.
 - Do not create an external backup without the user's explicit opt-in and

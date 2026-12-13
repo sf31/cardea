@@ -1,12 +1,13 @@
 # Database Schema
 
-This document records the SQLite schema used by the published app. Treat this
-as production data: schema changes must be backward-compatible and migrated.
+This document records the current SQLite implementation. Existing installations
+contain user data. Preserve it through every schema upgrade.
 
-## Current Production Schema
+## Schema versions
 
 - Database file: `myapp.db`
-- SQLite version: `3`
+- Published app (v1.3.1): schema version `2`, local data only.
+- Development build: schema version `3`, including optional household sync.
 - Owner: `DatabaseService`
 - Source: `lib/data/services/database.service.dart`
 
@@ -28,7 +29,7 @@ Existing cards remain readable and default to Code 128 when the value is null.
 ### Version 2 to 3
 
 Schema `v3` adds the empty sync tables below. Existing cards and shopping items
-are unchanged. The tables stay empty until a device joins a household.
+are unchanged. The tables stay empty until first sync is committed.
 
 ## Schema Change Checklist
 
@@ -98,7 +99,7 @@ Model mapping: `ShoppingItem`
 ## Sync tables
 
 Created by schema `v3`. Owner: `SyncStore` in
-`lib/data/sync/sync_store.dart`. See the cardea-sync contract, section 10.
+`lib/data/sync/sync_store.dart`. See sections 9–10 of the cardea-sync contract.
 
 ```sql
 CREATE TABLE sync_state (id INTEGER PRIMARY KEY CHECK (id = 1), revision INTEGER NOT NULL)
@@ -109,11 +110,11 @@ CREATE INDEX sync_edits_entity ON sync_edits (entity, entity_id)
 
 | Table | Purpose |
 | --- | --- |
-| `sync_state` | One row with the installed household revision. No row: sync is off and local changes are not queued. |
+| `sync_state` | One row with the installed household revision. No row means sync is off or first sync is pending. Local changes are not queued yet. |
 | `sync_base` | The installed household data: `entity` is `card` or `item`, `fields` the synced fields as JSON (barcode formats as Cardea identifiers such as `ean13`). |
 | `sync_edits` | Local edits in order. `fields` holds the JSON fields to set, `NULL` for a deletion. `status` is `pending`, `acked` (with `ack_revision`) or `refused` (with `error_code`). |
 
-`loyalty_cards` and `shopping_items` always show `sync_base` with
+After first sync, `loyalty_cards` and `shopping_items` show `sync_base` with
 `sync_edits` applied in order. Card `usage_count` and `updated_at` stay local
 and are never synced. Leaving the household empties the sync tables and keeps
 the displayed data.
@@ -130,3 +131,7 @@ the displayed data.
   otherwise.
 - Import restore runs selected `setAll` operations through one SQLite
   transaction before refreshing the viewmodels.
+
+**Known gap.** With sync active, this queues deletions for entries missing
+from an imported section. See the [required import workflow](features/household-sync.md#backup-import)
+before changing restore behavior.

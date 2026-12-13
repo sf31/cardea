@@ -1,74 +1,128 @@
 # Household sync
 
-Status: implemented in the app (phases 1–8), not yet released.
-The server and its API contract live in the separate cardea-sync project
-(`docs/api-v1.md` there is the source of truth for the protocol).
+**Pre-release.** These are the required user workflows. The
+[implementation gaps](#implementation-gaps) below distinguish the current
+build from the target. For product scope see [requirements](../requirements.md).
+The separate cardea-sync repository owns the protocol in `docs/api-v1.md`.
 
-## What it does
+## Connecting
 
-Sync is optional. Without it Cardea stays fully local and needs no account.
-
-- One household account per email address. Everyone in the household shares
-  its password and sees the same loyalty cards and shopping list.
-- The user enters the address of a cardea-sync server; the app has no built-in
-  server. The app checks the server's protocol version before signing in.
-- A device joins by signing in, or by scanning an invitation QR code or opening
-  an invitation link (`cardea-sync://link?server=…&code=…`) from a device
-  that is already linked. Invitations are single-use and expire.
-- The Sync screen lists the household's devices. Each device can rename
-  itself; disconnecting another device asks for the password.
-- Account actions: change password (optionally signing out the other devices),
-  change email (confirmed with an emailed code when the server verifies
-  addresses), reset a forgotten password from the sign-in screen, and delete
-  the household account. Leaving, being signed out, or deleting the account
-  never removes data from the device.
-- The server operator can read the synced cards and shopping list: there is no
-  end-to-end encryption. The README says so.
-
-## How sync behaves
-
-- Every change is saved locally first and queued; the app works offline.
-- While the app is open, it keeps a live connection, uploads queued changes
-  in batches and applies other devices' changes as they arrive. In the
-  background the connection closes; the app catches up when it is reopened.
-  There is no background sync and no notifications.
-- Edits carry only the fields that changed. The server applies edits in the
-  order it receives them, so the last change to a field wins. Deleting wins
-  over a later edit of the same entry.
-- A change the server refuses (for example, the household reached its entry
-  limit) stays on this device. The Sync screen lists it with the reason and
-  offers Retry or Use household version.
-- A thin strip above the bottom navigation bar appears only when sync needs
-  attention: offline, refused changes, a first-sync choice, or an incompatible
-  server.
+- Explain that all cards and shopping items, including completed ones, will
+  be shared. The operator can read them. V1 has no end-to-end encryption.
+- Offer the official server when available and allow a custom address.
+  Check compatibility and server features before collecting credentials.
+  Distinguish an outage from closed registration. Keep sign-in and invitations
+  available when only registration is closed. Never switch servers silently.
+- Create one account with a shared email and password, sign in, or accept
+  a single-use invitation by QR or link. Confirm the destination before
+  claiming an invitation. Suggest an editable device name.
+- Follow the server's email verification and password recovery capabilities.
+  Require the shared password for invitations and sensitive account actions.
 
 ## First sync
 
-Decided separately for cards and for the shopping list:
+Fetch current household data before uploading. Decide separately for cards
+and shopping items. Apply the same rules when rejoining after disconnection.
 
-- This device has none: it takes the household's.
-- The household has none: this device's entries are uploaded under new IDs.
-- Both have entries: the user chooses **Merge** or **Use household data**.
-  Nothing changes before they confirm, and removing local entries asks again.
-  - Items match by name, ignoring case and extra spaces. A match stays on the
-    list if either copy still needs buying.
-  - Cards match when name, barcode and barcode format are all equal; the
-    household's copy is kept. Cards that share only some of these ask the
-    user: add mine too, edit then add, or discard mine.
-  - Merging never changes the household's cards.
+| Device | Household | Action |
+| --- | --- | --- |
+| Empty | Any | Download the household collection. |
+| Has data | Just created by this device and still empty | Upload local entries as new copies. |
+| Has data | Existing, including a collection emptied by deletion | Ask whether to merge or use household data. |
 
-## Known gaps
+An empty collection alone cannot establish that the account is new. If
+creation is uncertain, ask. Explain that importing old entries can bring
+back previously deleted content. Never replace the entire household on join.
 
-- The v1 server accepts only some barcode formats. Cards in the formats the
-  server lacks (`unknown`, MaxiCode, Micro QR and the DataBar family) are
-  refused and kept on the device until the server's format list is extended.
-- Verified on Android builds and against a live server with two simulated
-  devices; not yet tried on a physical phone, and the invitation link has not
-  been opened from another app on a device.
+**Merge** preserves household cards and imports unrelated local entries.
+**Use household data** replaces the local collection with the household
+copy, which may be empty. Show how many local entries will be removed and
+require explicit confirmation before removal.
 
-## Code map
+### Matching and confirmation
 
-- `lib/data/sync/`: API client (`sync_api.dart`), live connection, session
-  storage, local sync store (`sync_store.dart`, tables in
-  `docs/database-schema.md`), first-sync rules (`first_sync.dart`).
-- `lib/ui/sync/`: sync engine, account view model and the sync screens.
+- Compare names ignoring case and extra whitespace. A matching card also
+  needs the exact barcode and format. Keep the household color and local
+  usage count. For conflicting IDs, matching names or matching barcode and
+  format without an exact match, show both names, values and formats. Offer
+  to add the local copy, edit then add, or discard the local copy.
+- Match shopping items by normalized name during merge. Keep the household
+  ID and name. If either copy is still needed, keep it active. Include
+  unmatched completed items for reuse. Show any duplicate consolidation
+  in the preview. Ordinary sync treats different IDs separately.
+- Stage edits until confirmation. Cancelling leaves the original data intact.
+  Recheck local and household data before applying the preview. Recompute
+  affected choices when either changed and ask again if the outcome differs.
+- Save the confirmed plan, imported entries with fresh IDs and queued changes
+  together before upload. Resume interrupted uploads with the same IDs.
+
+## Backup import
+
+**Required change.** A JSON restore is a fresh local start for the included
+collections. Follow the [manual restore checks](../requirements.md#manual-backup-and-restore).
+While linked, pause normal sync for the affected data. Account for pending,
+in-flight and refused edits before replacing anything. Explain unsent work
+at risk and let the user cancel or export it first.
+
+Never turn entries absent from the file into household deletions. Preserve
+omitted collections and their queued work. After local replacement, reconcile
+the included collections through [first sync](#first-sync) with the existing
+household. An offline import must remain pending across restarts until that
+comparison is possible. Cancelling reconciliation keeps the confirmed local
+import separate and pauses its upload.
+
+## Everyday sync
+
+Save changes locally first. Sync while the app is open. Catch up after
+reopening or reconnecting. No background sync or push notifications.
+Different fields combine. The last change processed for a field wins, even
+if written offline earlier. Deleting an entry wins over later edits to its ID.
+
+- Show **Up to date** only after catch-up and acknowledgement, with no pending
+  or refused work. It says nothing about whether another phone has opened
+  the app. Show a compact warning when offline or when action is needed.
+- Keep refused changes visible with a reason. Allow correction or retry
+  without blocking unrelated work. If the household has a copy, explain
+  what reverting loses. If it has none, say **Delete local copy** and
+  require confirmation. Never imply that a replacement exists.
+- Explain that card deletion and clearing completed items affect the whole
+  household. Follow the [destructive action rules](../requirements.md#preventing-accidental-loss).
+- If delivery was uncertain beyond the server's retry window, compare with
+  current household data before replaying an edit that could overwrite newer
+  work. A detected server restore should pause sync and offer reconciliation
+  while preserving the local copy. Both safeguards are pending.
+
+## Devices and accounts
+
+List linked devices. Each device can rename itself. Allow disconnecting
+one or all other devices, changing email or password, resetting a forgotten
+password when supported and deleting the household. Explain which sessions
+each action ends. Offer to disconnect others by default on password change.
+
+Allow local sign-out even offline. Warn about unsent work and explain that
+offline sign-out may leave a session listed on the server. On sign-out,
+revocation, expiry or account deletion, retain visible local data and clear
+sync metadata. Account deletion removes server data for everyone. It cannot
+erase downloaded copies. If account access is lost, local data can seed a
+new household.
+
+## Implementation gaps
+
+- The current build requires a server address. The official service is planned.
+- Empty household collections currently trigger automatic upload. Conflict
+  edits can modify local cards before confirmation. The comparison omits
+  barcode formats, so two different cards can look identical. Preview
+  revalidation and duplicate counts need work.
+- **Import while linked can delete household entries.** The current restore
+  queues ordinary edits. Disconnect before importing with this build.
+- The current status can say **Up to date** with refused work. Discarding
+  a refused creation can remove the only copy without confirmation. Shared
+  deletion warnings, completed-item selection and sign-out warnings need work.
+- V1 can replay late retries and install older snapshots after server restore.
+  At the device limit, a household without accessible devices or email
+  recovery can be locked out. See `cardea-sync/docs/plan.md`.
+- Current v1 supports the scanner formats, including unknown. Older servers
+  can refuse some formats. A stored format may still need a text fallback.
+- Android builds and two simulated devices against a live server were
+  previously checked. Physical Android and iOS verification, including
+  invitation links from other apps, remains outstanding.

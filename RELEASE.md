@@ -45,8 +45,8 @@ Publishing a release:
    flutter build ipa
    ```
 
-6. Smoke-test the release on devices, including the main user flows and an
-   upgrade from the previous published version with existing data. Upload the
+6. Run the [Android and iOS acceptance checks](docs/requirements.md#release-acceptance),
+   including an upgrade from the previous published version with existing data. Upload the
    artifacts and complete the store validation/review process. If fixes are
    needed, repeat the workflow.
 
