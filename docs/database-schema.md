@@ -1,143 +1,69 @@
-# Database Schema
+# Database schema
 
-This document records the current SQLite implementation. Existing installations
-contain user data. Preserve it through every schema upgrade.
+Cardea stores local data in `myapp.db` (SQLite schema **v4**).
+[DatabaseService](../lib/data/services/database.service.dart) defines the
+tables, indexes and upgrade steps. App and database versions are independent.
 
 ## Schema versions
 
-- Database file: `myapp.db`
-- Published app (v1.3.1): schema version `2`, local data only.
-- Development build: schema version `4`, including linked backup imports.
-- Owner: `DatabaseService`
-- Source: `lib/data/services/database.service.dart`
+| Schema | Change                                                                         |
+|--------|--------------------------------------------------------------------------------|
+| v1     | Created `loyalty_cards` and `shopping_items`.                                  |
+| v2     | Added nullable `barcode_format`. Cardea 1.3.1 used this schema.                |
+| v3     | Added `sync_state`, `sync_base` and `sync_edits` without changing local data.  |
+| v4     | Added `sync_import` for linked backup restores. Cardea 1.4.0 uses this schema. |
 
-## Migration Rules
+## Schema change checklist
 
-- Do not edit the version `1` table definitions in a way that assumes existing
-  installs will be recreated.
-- Any schema change must increment the `openDatabase` version.
-- Any schema change must add an `onUpgrade` migration from the previous version.
-- Migrations must preserve existing user data.
-- Import/export compatibility should be considered when changing persisted
-  fields.
+- [ ] Increment `DatabaseService.version` and update fresh database creation.
+- [ ] Add an upgrade step for existing installations. Preserve user data
+  and keep upgrades from every supported version working.
+- [ ] Test fresh installs and upgrades with populated databases, including
+  linked devices with pending changes.
+- [ ] Check compatibility with older JSON backups and update this guide.
 
-### Version 1 to 2
+## Local tables
 
-Schema `v2` adds the nullable `barcode_format` column to `loyalty_cards`.
-Existing cards remain readable and default to Code 128 when the value is null.
+Both tables use a text primary key (`id`), a display name (`name`) and a
+local timestamp (`updated_at`). Timestamps use milliseconds since the Unix
+epoch. The models default a missing update time to the current time.
 
-### Version 2 to 3
-
-Schema `v3` adds the empty sync tables below. Existing cards and shopping items
-are unchanged. The tables stay empty until first sync is committed.
-
-### Version 3 to 4
-
-Schema `v4` adds an empty `sync_import` table. Existing collections,
-household state and queued edits are unchanged.
-
-## Schema Change Checklist
-
-Before releasing a schema change:
-
-- [ ] Increment the `openDatabase` version.
-- [ ] Add an `onUpgrade` migration for every previously published version that
-  can upgrade to the new version.
-- [ ] Keep migration code data-preserving unless a destructive change is
-  explicitly intentional.
-- [ ] Verify a fresh install creates the expected latest schema.
-- [ ] Verify an upgrade from the previous published app preserves existing
-  cards and shopping items.
-- [ ] Check whether JSON import/export needs compatibility handling.
-- [ ] Update this document with the new schema version.
-
-## Table: `loyalty_cards`
-
-Created by schema `v1`; `barcode_format` was added in schema `v2`:
-
-```sql
-CREATE TABLE loyalty_cards (
-  id TEXT PRIMARY KEY,
-  name TEXT,
-  barcode TEXT,
-  barcode_format INTEGER,
-  color NUMBER,
-  usage_count INTEGER,
-  updated_at INTEGER
-)
-```
-
-Model mapping: `LoyaltyCard`
-
-| Column | Dart field | Type | Notes |
-| --- | --- | --- | --- |
-| `id` | `id` | `String` | Primary key. |
-| `name` | `name` | `String` | Card display name. |
-| `barcode` | `barcode` | `String` | Stored barcode payload. |
-| `barcode_format` | `barcodeFormat` | `int` | Scanner `BarcodeFormat.rawValue`; legacy null values default to Code 128. |
-| `color` | `color` | `Color` | Stored as ARGB integer via `toARGB32()`. |
-| `usage_count` | `usageCount` | `int` | Defaults to `0` when missing in `fromMap`. |
-| `updated_at` | `updatedAt` | `DateTime` | Milliseconds since epoch; defaults to now when missing. |
-
-## Table: `shopping_items`
-
-Created by schema `v1`:
-
-```sql
-CREATE TABLE shopping_items (
-  id TEXT PRIMARY KEY,
-  name TEXT,
-  updated_at INTEGER,
-  completed_at INTEGER
-)
-```
-
-Model mapping: `ShoppingItem`
-
-| Column | Dart field | Type | Notes |
-| --- | --- | --- | --- |
-| `id` | `id` | `String` | Primary key. Generated with UUID for new items. |
-| `name` | `name` | `String` | Item display name. |
-| `updated_at` | `updatedAt` | `DateTime` | Milliseconds since epoch; defaults to now when missing. |
-| `completed_at` | `completedAt` | `DateTime?` | `NULL` means item is not completed. |
+| Table                                                         | Column           | Storage and meaning                                                          |
+|---------------------------------------------------------------|------------------|------------------------------------------------------------------------------|
+| [loyalty_cards](../lib/data/models/loyalty_card.model.dart)   | `barcode`        | Text preserves leading zeros.                                                |
+|                                                               | `barcode_format` | Scanner format number. Missing or unrecognized values fall back to Code 128. |
+|                                                               | `color`          | ARGB integer.                                                                |
+|                                                               | `usage_count`    | Local counter. Missing values default to zero.                               |
+| [shopping_items](../lib/data/models/shopping_item.model.dart) | `completed_at`   | Completion timestamp. `NULL` means the item is active.                       |
 
 ## Sync tables
 
-Created by schemas `v3` and `v4`. Owner: `SyncStore` in
-`lib/data/sync/sync_store.dart`. See sections 9–10 of the cardea-sync contract.
+[SyncStore](../lib/data/sync/sync_store.dart) tracks each collection by
+entity type (`card` or `item`). The displayed collection is the household
+copy with local edits applied in order, except during import review.
 
-```sql
-CREATE TABLE sync_state (id INTEGER PRIMARY KEY CHECK (id = 1), revision INTEGER NOT NULL)
-CREATE TABLE sync_base (entity TEXT NOT NULL, id TEXT NOT NULL, fields TEXT NOT NULL, PRIMARY KEY (entity, id))
-CREATE TABLE sync_edits (seq INTEGER PRIMARY KEY AUTOINCREMENT, edit_id TEXT NOT NULL UNIQUE, entity TEXT NOT NULL, entity_id TEXT NOT NULL, fields TEXT, status TEXT NOT NULL, ack_revision INTEGER, error_code TEXT)
-CREATE INDEX sync_edits_entity ON sync_edits (entity, entity_id)
-CREATE TABLE sync_import (entity TEXT PRIMARY KEY)
-```
+| Table         | Purpose                                                                                                                                                        |
+|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `sync_state`  | One installed household revision. Without it, sync is off or first sync is pending and local changes are not queued.                                           |
+| `sync_base`   | Household fields as JSON, keyed by entity type and ID. Barcode formats use protocol identifiers such as `ean13`.                                               |
+| `sync_edits`  | Ordered edits with a unique edit ID. Fields are JSON or `NULL` for deletion. Status is `pending`, `acked` with `ack_revision`, or `refused` with `error_code`. |
+| `sync_import` | One marker per restored collection awaiting review. Its displayed rows and later changes stay local.                                                           |
 
-| Table | Purpose |
-| --- | --- |
-| `sync_state` | One row with the installed household revision. No row means sync is off or first sync is pending. Local changes are not queued yet. |
-| `sync_import` | One row per restored collection (`card` or `item`) awaiting review. Its displayed rows stay local, including any subsequent edits. |
-| `sync_base` | The installed household data: `entity` is `card` or `item`, `fields` the synced fields as JSON (barcode formats as Cardea identifiers such as `ean13`). |
-| `sync_edits` | Local edits in order. `fields` holds the JSON fields to set, `NULL` for a deletion. `status` is `pending`, `acked` (with `ack_revision`) or `refused` (with `error_code`). |
+Leaving a household clears the sync tables and keeps the displayed data.
 
-Except during import review, synced collections show `sync_base` with
-`sync_edits` applied in order. Card `usage_count` and `updated_at` stay local
-and are never synced. Leaving the household empties the sync tables and keeps
-the displayed data.
+## Repository writes
 
-## Repository Behavior
+[GenericRepository](../lib/data/repositories/generic.repository.dart)
+timestamps creates and updates. Creating an existing ID replaces its row.
+`setAll` replaces a table and compares the old and new rows.
 
-- `GenericRepository.create` uses `ConflictAlgorithm.replace`.
-- `GenericRepository.create` and `GenericRepository.update` stamp `updated_at`
-  with the current time before writing.
-- `GenericRepository.setAll` clears the full table, then inserts each entity.
-- While sync is on, `create`, `update`, `delete` and `setAll` queue an edit in
-  the same transaction as the change: all fields for a creation, only changed
-  synced fields for an update (none for a usage count change), a deletion
-  otherwise.
-- [Backup import](features/household-sync.md#backup-import) bypasses `setAll`.
-  `SyncStore.restoreBackup` replaces selected local rows, clears only their
-  queued work and marks those collections for review when linked, all in
-  one transaction. Snapshots and live updates still refresh the household
-  base. Review commits the merge plan and removes the markers atomically.
+For a synced collection, the write and its queued edit share a transaction.
+Creations send all shared fields, updates send only changed shared fields,
+and deletions send the ID. Changes to `usage_count` or `updated_at` alone
+never queue an edit.
+
+[Backup import](household-sync.md#backup-import) bypasses `setAll`.
+In one transaction, `SyncStore.restoreBackup` replaces selected local rows,
+clears their queued work and marks linked collections for review. Household
+updates still refresh `sync_base`. Confirming the merge saves the plan and
+removes the markers atomically.

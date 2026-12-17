@@ -1,13 +1,10 @@
 # Cardea product requirements
 
-Cardea helps people prepare a shopping list and present loyalty cards at
-checkout. Keep both tasks quick and reliable on Android and iOS, even without
-a connection. The app is currently free and ad-free.
+Cardea is a free, ad-free loyalty card wallet and shopping list. Both
+tasks should stay quick and reliable offline on Android and iOS.
 
-This document defines the product goals and acceptance criteria. The
-[household workflows](features/household-sync.md) define sync decisions and
-identify remaining work. The published app stores data locally. Household
-sync is in development and has no production accounts yet.
+See [household sync](household-sync.md) for user workflows and
+known limitations. [Ideas](../ideas.md) are outside the current requirements.
 
 ## Everyday use
 
@@ -16,23 +13,26 @@ sync is in development and has no production accounts yet.
   exact barcode, including leading zeros. Show a readable, copyable value
   even if the barcode cannot be drawn.
 - **Shopping.** Keep one list. Support quick entry, renaming, checking off
-  purchases and returning completed items to the list. Keep completed items
-  until explicitly removed. Individual deletion is planned. Today users can
-  only clear completed items together.
+  purchases and restoring completed items. Keep completed items until
+  the user clears them together. Individual deletion is planned.
 - **Preferences.** Support English and Italian, light and dark themes, and
   portrait use. Keep preferences and card usage counts specific to the device.
 
 ## Privacy and ownership
 
 - The wallet, list and manual backups work without an account or a server.
-  Upgrading an existing installation must never enable sync or upload data.
+  Upgrading an existing installation must never enable sync or upload data
+  without the user's consent.
 - No tracking, analytics or telemetry. Explain what leaves the device and
   who can read it before the user connects.
-- One trusted household shares all cards and one list. Every linked device
-  can edit them. No private subsets, per-person roles or primary device.
-- Support self-hosting. Offer the official service as the default choice
-  within optional sync. The operator controls registration
-  according to capacity.
+- One trusted household shares all cards and one shopping list. Every
+  linked device can view, edit and delete shared data. No private subsets,
+  per-person roles or primary device.
+- Synced data is not end-to-end encrypted. The server operator can read
+  the synced cards and shopping list.
+- Offer the official Cardea service as the default choice when enabling
+  sync. Support self-hosting through a custom server address. The operator
+  controls registration according to capacity.
 
 ## Preventing accidental loss
 
@@ -44,7 +44,7 @@ partial result. Never report a failed save as successful.
 Clearing completed items targets only the items shown as completed when
 the action began. Exclude items restored before deletion and any newly
 completed items. A delayed offline deletion can still win over a remote
-edit under the current protocol. See [everyday sync](features/household-sync.md#everyday-sync).
+edit under the current protocol. See [everyday sync](household-sync.md#everyday-sync).
 
 ## Manual backup and restore
 
@@ -52,18 +52,21 @@ Export cards, shopping items including completed ones, or both to a readable
 JSON file. Explain that anyone with the file can read it. Exclude account
 credentials, sessions and sync metadata. Keep legacy backups readable.
 
-Validate the entire file before confirmation. Preview included collections
-and counts. An omitted collection stays untouched. An explicitly empty
-collection clears that local collection only after confirmation. Reject
-invalid or unsupported files without changing data. Commit the selected
-collections together or leave both unchanged.
+Validate the entire file before confirmation. Reject invalid or unsupported
+files without changing data. Preview each included collection and its count.
+Older exports sometimes represented omitted collections as empty lists.
+Leave empty collections unchecked unless the user explicitly selects them.
 
-For a linked device, follow [backup import](features/household-sync.md#backup-import).
+Replace only the selected local collections, all in one transaction. Selecting
+an empty collection clears it after confirmation. Preserve omitted collections.
+
+For a linked device, follow [backup import](household-sync.md#backup-import).
 A replacement phone can retrieve current household data. A separate export
 is needed to recover an earlier version.
 
 ## Release acceptance
 
+Follow the [release checklist](../RELEASE.md) for builds and publication.
 Check these flows on physical Android and iOS devices, including a mixed
 household. Record the results separately for each platform.
 
@@ -79,7 +82,6 @@ household. Record the results separately for each platform.
   that edits survive and imports do not duplicate or silently remove data.
 - Exercise simultaneous edits, refused uploads, missed updates, sign-out,
   remote disconnection and account deletion. Verify retained local copies.
-- Before enabling recovery features, test a delayed retry and a server
-  restore with newer data on a phone. Verify the recovery choices preserve it.
-
-See the [release checklist](../RELEASE.md) for build and publication steps.
+- Before shipping [recovery safeguards](household-sync.md#recovery-and-reconciliation),
+  test a delayed retry and a server restore with newer data on the phone.
+  Verify that recovery preserves local changes.
