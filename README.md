@@ -38,6 +38,10 @@ on Android and iOS.
 
 [<img src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" alt="Get it on Google Play" height="70">](https://play.google.com/store/apps/details?id=im.fede.cardea)
 
+Alternatively, download the signed Android APK from
+[GitHub Releases](https://github.com/sf31/cardea/releases/latest).
+The APK uses the same signing certificate as the Google Play release.
+
 ### Build from Source
 
 ```bash
