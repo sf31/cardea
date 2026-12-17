@@ -4,8 +4,8 @@
 > Offline-first, ad-free, with optional household sync.
 
 Store loyalty cards and manage your shopping list offline, without an account.
-By default, Cardea keeps your data on your device. Cardea has no tracking
-or analytics. You can export your own JSON backup from Settings.
+By default, Cardea keeps your cards and list on your device. You can export
+a JSON backup from Settings.
 
 [Website](https://cardea.fede.im) · [Google Play](https://play.google.com/store/apps/details?id=im.fede.cardea) · [Privacy](https://cardea.fede.im/privacy/)
 
@@ -65,6 +65,16 @@ Contributions, feedback, and bug reports are always welcome!
 
 When reporting a bug, please include your device model, Android version,
 Cardea version, and steps to reproduce the issue.
+
+## Privacy
+
+Cardea has no ads and implements no tracking or analytics of its own.
+
+On Android, barcode scanning uses Google ML Kit, which collects
+diagnostic and usage metrics. Camera images and scanned barcode
+contents are processed locally and are not sent to Google.
+
+[ML Kit data collection](https://developers.google.com/ml-kit/android-data-disclosure)
 
 ## License
 
